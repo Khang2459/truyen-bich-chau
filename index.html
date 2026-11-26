@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đấu Trường Lịch Sử 12</title>
+  
+  <!-- Cấu hình Tailwind cho Dark Mode -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fef2f2',
+              100: '#fee2e2',
+              500: '#ef4444',
+              600: '#dc2626',
+              900: '#7f1d1d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    
+    body { 
+      font-family: 'Plus Jakarta Sans', sans-serif; 
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Hình nền hào hùng với lớp overlay mờ */
+    .hero-bg {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      z-index: -2;
+      background-image: url('https://images.unsplash.com/photo-1583417319070-4a69db38a482?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80'); /* Cảnh đồi núi hào hùng VN */
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+    
+    /* Overlay thay đổi theo dark/light mode */
+    .hero-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      z-index: -1;
+      backdrop-filter: blur(8px);
+      transition: background-color 0.4s ease;
+    }
+    .light .hero-overlay { background-color: rgba(250, 250, 249, 0.85); }
+    .dark .hero-overlay { background-color: rgba(28, 25, 23, 0.9); }
+
+    /* Animation mượt mà */
+    .fade-enter { animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .slide-up { animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .pop-in { animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .shake { animation: shake 0.4s ease-in-out; }
+    .pulse-correct { animation: pulseGreen 0.5s ease-out; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes popIn { 0% { opacity: 0; transform: scale(0.85); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+    @keyframes pulseGreen { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+
+    .opt-btn { transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1); }
+    .opt-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.1); }
+    .opt-btn:active:not(:disabled) { transform: scale(0.98); }
+    
+    .history-card-hover:hover {
+      border-color: #ef4444;
+      box-shadow: 0 10px 25px -5px rgba(239, 68, 68, 0.2);
+    }
+    
+    .dark .history-card-hover:hover {
+      border-color: #ef4444;
+      box-shadow: 0 10px 25px -5px rgba(239, 68, 68, 0.4);
+    }
+  </style>
+</head>
+<body class="text-stone-800 dark:text-stone-200 min-h-screen flex flex-col justify-between selection:bg-red-500 selection:text-white transition-colors duration-300">
+  
+  <!-- Hình nền độc lập -->
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  
+  <!-- Header -->
+  <header class="bg-white/70 dark:bg-stone-900/70 backdrop-blur-md border-b border-stone-200/50 dark:border-stone-700/50 sticky top-0 z-30 shadow-sm transition-all duration-300">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="p-2.5 bg-gradient-to-tr from-red-600 to-orange-500 text-white rounded-xl text-lg shadow-md shadow-red-500/30 flex items-center justify-center transition-transform hover:rotate-6">
+          <i class="fa-solid fa-monument"></i>
+        </span>
+        <div>
+          <h1 class="font-extrabold text-stone-800 dark:text-white text-base sm:text-lg tracking-tight uppercase transition-colors">Đấu Trường Lịch Sử</h1>
+          <p class="text-xs text-stone-500 dark:text-stone-400 font-medium transition-colors">Random 100% • Sẵn sàng 7 Bài ôn tập</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-2">
+        <!-- Nút đổi Dark/Light mode -->
+        <button id="theme-toggle" onclick="toggleTheme()" class="w-10 h-10 flex items-center justify-center rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-amber-400 hover:bg-stone-200 dark:hover:bg-stone-700 transition-all shadow-sm active:scale-95">
+          <i id="theme-icon" class="fa-solid fa-moon"></i>
+        </button>
+        
+        <!-- Nút đổi bài -->
+        <button id="home-btn" onclick="goToHome()" class="hidden text-xs font-bold px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 hover:bg-red-50 dark:hover:bg-stone-700 hover:text-red-600 dark:hover:text-red-400 transition-all text-stone-600 dark:text-stone-300 shadow-sm active:scale-95">
+          <i class="fa-solid fa-map-location-dot sm:mr-1"></i> <span class="hidden sm:inline">Đổi Bài</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6 w-full flex-grow relative z-10">
+    
+    <!-- Màn hình chọn bài (Home) -->
+    <div id="home-screen" class="space-y-6 fade-enter">
+      <!-- Banner Hào hùng -->
+      <div class="bg-gradient-to-br from-red-700 via-red-600 to-amber-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-red-900/20 relative overflow-hidden border border-red-400/30">
+        <div class="absolute -right-10 -top-10 w-64 h-64 bg-yellow-400/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute right-5 bottom-0 opacity-10 text-8xl pointer-events-none">
+          <i class="fa-brands fa-fort-awesome"></i>
+        </div>
+        <div class="flex items-center gap-2 mb-3 relative z-10">
+          <span class="px-3 py-1 bg-black/20 backdrop-blur-md rounded-full text-[11px] font-bold tracking-wider uppercase border border-white/20">Chiến Thần Sử Học</span>
+          <span class="text-xs text-amber-200 font-semibold flex items-center gap-1 bg-black/10 px-2 py-1 rounded-full backdrop-blur-sm">
+            <i class="fa-solid fa-shuffle"></i> Hardcore Random
+          </span>
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mt-1 mb-3 relative z-10 text-transparent bg-clip-text bg-gradient-to-r from-white to-amber-200 drop-shadow-sm">Xuyên Không Về Quá Khứ</h2>
+        <p class="text-red-50 text-xs sm:text-sm max-w-xl leading-relaxed font-medium relative z-10 opacity-90">
+          Chống học vẹt tuyệt đối! Hệ thống sẽ xáo trộn toàn bộ câu hỏi và vị trí đáp án (A,B,C,D) mỗi lần bạn vào thi. Mở chế độ tối ban đêm để bảo vệ mắt. Hãy chọn bài để bắt đầu hành trình.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <!-- Generate cards for 7 lessons -->
+        <script>
+          const lessonsInfo = [
+            { id: 1, title: "Liên Hợp Quốc", count: 18, icon: "globe" },
+            { id: 2, title: "Trật Tự Chiến Tranh Lạnh (P.1)", count: 16, icon: "snowflake" },
+            { id: 3, title: "Trật Tự Sau Chiến Tranh Lạnh", count: 16, icon: "handshake-angle" },
+            { id: 4, title: "Sự Ra Đời & Phát Triển Của ASEAN", count: 20, icon: "users-viewfinder" },
+            { id: 5, title: "Cộng Đồng ASEAN", count: 16, icon: "city" },
+            { id: 6, title: "Cách Mạng Tháng Tám 1945", count: 18, icon: "star" },
+            { id: 7, title: "Kháng Chiến Chống Pháp", count: 18, icon: "person-rifle" }
+          ];
+
+          lessonsInfo.forEach(l => {
+            document.write(`
+              <div class="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-5 rounded-2xl border-2 border-stone-100 dark:border-stone-700/50 shadow-sm history-card-hover transition-all flex flex-col justify-between group">
+                <div>
+                  <div class="flex justify-between items-start mb-4">
+                    <span class="w-11 h-11 rounded-xl bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300 group-hover:bg-red-50 dark:group-hover:bg-red-900/30 group-hover:text-red-500 font-bold flex items-center justify-center text-lg shadow-inner transition-colors">
+                      <i class="fa-solid fa-${l.icon}"></i>
+                    </span>
+                    <span class="text-[10px] font-bold px-2 py-1 bg-stone-100 dark:bg-stone-700 text-stone-500 dark:text-stone-400 rounded-md border border-stone-200 dark:border-stone-600">${l.count} câu</span>
+                  </div>
+                  <h3 class="font-bold text-stone-800 dark:text-stone-100 text-sm leading-snug group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">Bài ${l.id}: ${l.title}</h3>
+                </div>
+                <button onclick="startQuiz(${l.id})" class="mt-5 w-full py-2.5 bg-stone-100 dark:bg-stone-700/80 hover:bg-red-600 dark:hover:bg-red-600 text-stone-700 dark:text-stone-200 hover:text-white dark:hover:text-white text-xs font-bold rounded-xl transition-all active:scale-95 flex items-center justify-center gap-1.5 border border-transparent hover:border-red-500">
+                  <i class="fa-solid fa-khanda"></i> Thực chiến
+                </button>
+              </div>
+            `);
+          });
+        </script>
+      </div>
+
+      <button onclick="startQuiz('all')" class="w-full py-4 bg-gradient-to-r from-stone-800 to-stone-900 dark:from-stone-900 dark:to-black hover:from-red-700 hover:to-red-800 dark:hover:from-red-800 dark:hover:to-red-900 text-white font-bold text-sm sm:text-base rounded-2xl shadow-xl shadow-stone-900/20 dark:shadow-black/50 transition-all hover:scale-[1.01] active:scale-98 flex items-center justify-center gap-2 border border-stone-700 dark:border-stone-800 hover:border-red-500">
+        <i class="fa-solid fa-meteor text-amber-400 animate-pulse"></i> 
+        <span>Tổng Ôn Toàn Bộ Chặng (122 câu)</span>
+      </button>
+    </div>
+
+    <!-- Màn hình làm Quiz -->
+    <div id="quiz-screen" class="hidden space-y-4 max-w-3xl mx-auto">
+      <!-- Status Top Bar -->
+      <div class="bg-white/90 dark:bg-stone-800/90 backdrop-blur-md p-3.5 px-5 rounded-2xl border-2 border-stone-200/60 dark:border-stone-700/60 shadow-sm flex items-center justify-between transition-colors duration-300">
+        <div class="flex items-center gap-2">
+          <span id="lesson-label" class="px-2.5 py-1 bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800/50 text-xs font-bold rounded-lg uppercase tracking-wide">Bài 1</span>
+          <span id="progress-text" class="text-xs text-stone-500 dark:text-stone-400 font-semibold ml-1">Câu 1/18</span>
+        </div>
+        <div class="text-xs text-stone-600 dark:text-stone-300 font-bold flex items-center gap-1.5 bg-stone-50 dark:bg-stone-900/50 px-3 py-1 rounded-lg border border-stone-100 dark:border-stone-700">
+          <i class="fa-solid fa-trophy text-amber-500"></i>
+          <span>Điểm:</span>
+          <span id="current-score" class="text-amber-600 dark:text-amber-400 font-extrabold text-base">0</span>
+        </div>
+      </div>
+
+      <!-- Animated Progress Bar -->
+      <div class="w-full bg-stone-200 dark:bg-stone-700 h-2.5 rounded-full overflow-hidden shadow-inner">
+        <div id="bar-fill" class="bg-gradient-to-r from-amber-500 to-red-500 h-full rounded-full transition-all duration-500 ease-out w-0 relative">
+          <div class="absolute inset-0 bg-white/20 w-full animate-[pulse_2s_ease-in-out_infinite]"></div>
+        </div>
+      </div>
+
+      <!-- Question Card Container -->
+      <div id="card-box" class="bg-white/95 dark:bg-stone-800/95 backdrop-blur-md p-6 sm:p-8 rounded-3xl border-2 border-stone-100 dark:border-stone-700 shadow-md space-y-6 transition-all duration-300 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-red-50 dark:bg-red-900/10 rounded-bl-[100px] -z-10 transition-colors"></div>
+        <div>
+          <span id="original-source-tag" class="text-[10px] font-extrabold text-stone-400 dark:text-stone-500 tracking-widest uppercase block mb-2"><i class="fa-solid fa-tag mr-1"></i> Chủ đề</span>
+          <h3 id="question-title" class="font-bold text-stone-800 dark:text-stone-100 text-base sm:text-lg leading-relaxed">Nội dung câu hỏi</h3>
+        </div>
+        
+        <!-- Options List -->
+        <div id="options-box" class="space-y-3"></div>
+
+        <!-- Feedback Result Box -->
+        <div id="feedback-box" class="hidden p-4 sm:p-5 rounded-2xl text-sm leading-relaxed border transition-all duration-300"></div>
+
+        <!-- Controls -->
+        <div class="flex justify-between items-center pt-4 border-t-2 border-stone-100 dark:border-stone-700/50">
+          <button id="prev-btn" onclick="goPrev()" class="text-xs font-bold text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-white disabled:opacity-25 transition-colors flex items-center gap-2 py-2 px-4 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-700">
+            <i class="fa-solid fa-arrow-left"></i> Quay lại
+          </button>
+          <button id="next-btn" onclick="goNext()" class="px-6 py-3 bg-stone-800 dark:bg-stone-700 hover:bg-red-600 dark:hover:bg-red-600 text-white text-xs font-bold rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-2">
+            <span>Tiến lên</span> <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Màn hình kết quả -->
+    <div id="result-screen" class="hidden bg-white/95 dark:bg-stone-800/95 backdrop-blur-md p-8 sm:p-10 rounded-3xl border-2 border-stone-100 dark:border-stone-700 shadow-2xl text-center space-y-6 pop-in max-w-2xl mx-auto relative overflow-hidden transition-colors duration-300">
+      <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-amber-400 via-red-500 to-orange-500"></div>
+      <div class="w-20 h-20 bg-gradient-to-br from-yellow-400 to-amber-600 text-white rounded-3xl flex items-center justify-center text-4xl mx-auto shadow-lg shadow-amber-500/40 rotate-6 transform transition-transform hover:rotate-12 cursor-pointer">
+        <i class="fa-solid fa-medal"></i>
+      </div>
+      <div>
+        <h3 class="text-2xl sm:text-3xl font-extrabold text-stone-800 dark:text-white tracking-tight uppercase">Bảng Vàng Báo Danh</h3>
+        <p class="text-sm text-stone-500 dark:text-stone-400 mt-2 font-medium">Kiến thức của bạn có vững như thành đồng?</p>
+      </div>
+      
+      <div class="inline-flex items-center justify-center gap-2 bg-stone-50 dark:bg-stone-900/50 border-2 border-stone-100 dark:border-stone-700 px-8 py-4 rounded-3xl">
+        <span id="final-score" class="text-5xl font-black text-red-600 dark:text-red-500">0</span>
+        <span class="text-stone-300 dark:text-stone-600 font-light text-4xl">/</span>
+        <span id="total-score" class="text-stone-600 dark:text-stone-300 font-bold text-2xl">0</span>
+        <span id="pct-badge" class="ml-3 text-sm font-extrabold px-3 py-1 rounded-lg bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800/50">0%</span>
+      </div>
+
+      <div class="bg-stone-50/80 dark:bg-stone-900/50 p-5 rounded-2xl border border-stone-200 dark:border-stone-700 relative">
+        <i class="fa-solid fa-quote-left absolute top-3 left-3 text-stone-200 dark:text-stone-700 text-xl"></i>
+        <p id="eval-text" class="text-sm text-stone-700 dark:text-stone-300 leading-relaxed font-medium relative z-10 px-4"></p>
+      </div>
+      
+      <div class="flex flex-col sm:flex-row justify-center gap-3 pt-4">
+        <button onclick="restartQuiz()" class="px-6 py-3.5 bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-red-500/30 active:scale-95 flex items-center justify-center gap-2 border border-transparent">
+          <i class="fa-solid fa-rotate-right"></i> Tu luyện lại bài này
+        </button>
+        <button onclick="goToHome()" class="px-6 py-3.5 bg-stone-800 dark:bg-stone-700 hover:bg-stone-900 dark:hover:bg-stone-600 text-white text-sm font-bold rounded-xl transition-all shadow-md active:scale-95 flex items-center justify-center gap-2 border border-stone-700 dark:border-stone-600">
+          <i class="fa-solid fa-map"></i> Bản đồ ôn tập
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="py-6 text-center text-xs text-stone-500 dark:text-stone-400 font-medium relative z-10 bg-white/30 dark:bg-black/30 backdrop-blur-sm mt-auto border-t border-stone-200/50 dark:border-stone-700/50">
+    <p>Đấu Trường Trắc Nghiệm Lịch Sử 12</p>
+    <p class="mt-1">Xáo trộn tự động • Cập nhật đến Bài 7</p>
+  </footer>
+
+  <script>
+    // Xử lý Dark Mode
+    const htmlEl = document.documentElement;
+    const themeIcon = document.getElementById('theme-icon');
+    
+    // Kiểm tra bộ nhớ tạm xem user đã chọn theme gì chưa
+    if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      htmlEl.classList.add('dark');
+      themeIcon.classList.replace('fa-moon', 'fa-sun');
+    } else {
+      htmlEl.classList.remove('dark');
+      themeIcon.classList.replace('fa-sun', 'fa-moon');
+    }
+
+    function toggleTheme() {
+      if (htmlEl.classList.contains('dark')) {
+        htmlEl.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        themeIcon.classList.replace('fa-sun', 'fa-moon');
+      } else {
+        htmlEl.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        themeIcon.classList.replace('fa-moon', 'fa-sun');
+      }
+    }
+
+    // Dữ liệu toàn bộ 7 bài (122 câu)
+    const data = [
+      // ==================== BÀI 1 (18 câu) ====================
+      { l: 1, ln: "Bài 1: Liên Hợp Quốc", q: "Tổ chức quốc tế được xem như tiền thân của Liên hợp quốc là", o: ["Hội Quốc liên", "Đại hội đồng", "Khối Đồng minh", "Khối Hiệp ước"], a: "Hội Quốc liên", exp: "Hội Quốc liên (thành lập sau CTTG I) là tổ chức quốc tế tiền thân trước khi LHQ ra đời." },
+      { l: 1, ln: "Bài 1: Liên Hợp Quốc", q: "Ngày 1/1/1942, đại diện của 26 nước đã ký văn kiện nào sau đây?", o: ["Tuyên bố về Liên hợp quốc", "Thành lập khối Liên minh", "Xoá bỏ hệ thống thuộc địa", "Chấm dứt Chiến tranh lạnh"], a: "Tuyên bố về Liên hợp quốc", exp: "Tại Oa-sinh-tơn, đại diện 26 nước chống phát xít đã ký bản Tuyên bố về Liên hợp quốc." },
+      { l: 1, ln: "Bài 1: Liên Hợp Quốc", q: "Những quốc gia nào sau đây đóng vai trò quyết định, đồng thời là sáng lập viên của tổ chức Liên hợp quốc?", o: ["Liên Xô, Mỹ và Đức", "Liên Xô, Mỹ và Anh", "Mỹ, Anh và Đức", "Liên Xô, Anh và Ba Lan"], a: "Liên Xô, Mỹ và Anh", exp: "Tam cường Liên Xô, Mỹ, Anh là trụ cột sáng lập LHQ." },
+      { l: 1, ln: "Bài 1: Liên Hợp Quốc", q: "Nhằm duy trì hòa bình và an ninh thế giới sau chiến tranh, Hội nghị I-an-ta (2/1945) có quyết định quan trọng nào sau đây?", o: ["Thành lập Ban Thư kí Liên hợp quốc", "Thành lập tổ chức Liên hợp quốc", "Thành lập tổ chức Hội Quốc liên", "Duy trì và mở rộng Hội Quốc liên"], a: "Thành lập tổ chức Liên hợp quốc", exp: "I-an-ta thống nhất thành lập LHQ để duy trì hòa bình và an ninh sau chiến tranh." },
+      { l: 1, ln: "Bài 1: Liên Hợp Quốc", q: "Từ cuối tháng 4 đến cuối tháng 6/1945, 50 nước họp tại Xan Phran-xi-xcô (Mỹ) thông qua nội dung nào sau đây?", o: ["Hiệp định đình chiến ở Đông Dương", "Kết thúc chiến tranh Triều Tiên", "Xét xử tội phạm chiến tranh thế giới", "Hiến chương Liên hợp quốc"], a: "Hiến chương Liên hợp quốc", exp: "Hội nghị Xan Phran-xi-xcô (4 - 6/1945) chính thức thông qua Hiến chương LHQ." },
+      { l: 1, ln: "Bài 1: Liên Hợp Quốc", q: "Mục tiêu và nguyên tắc hoạt động của Liên hợp quốc được quy định bởi văn kiện nào?", o: ["Hiến chương", "Hiến pháp", "Tuyên ngôn", "Hiệp định"], a: "Hiến chương", exp: "Hiến chương là văn kiện cơ sở quy định toàn bộ mục tiêu và nguyên tắc hoạt động của LHQ." },
+      { l: 1, ln: "Bài 1: Liên Hợp Quốc", q: "Bản Hiến chương được đánh giá là văn kiện quan trọng hàng đầu của tổ chức Liên hợp quốc vì lí do nào sau đây?", o: ["Là cơ sở pháp lí để các nước tham gia Liên hợp quốc", "Nêu rõ các mục đích hoạt động của Liên hợp quốc", "Quy định các tổ chức, cơ chế hoạt động của Liên hợp quốc", "Đề ra các nguyên tắc hoạt động của Liên hợp quốc"], a: "Đề ra các nguyên tắc hoạt động của Liên hợp quốc", exp: "Bản Hiến chương là văn kiện quan trọng hàng đầu vì nó đề ra các mục tiêu và nguyên tắc hoạt động mang tính pháp lý chi phối toàn bộ hoạt động của Liên hợp quốc." },
+      { l: 1, ln: "Bài 1: Liên Hợp Quốc", q: "Đâu là một trong những vai trò/mục tiêu của tổ chức Liên hợp quốc?", o: ["Cân bằng quyền lực các nước", "Xoá bỏ chế độ thực dân kiểu cũ", "Duy trì hòa bình, an ninh thế giới", "Thực hiện quyền tự do hàng hải"], a: "Duy trì hòa bình, an ninh thế giới", exp: "Mục tiêu và vai trò trọng tâm hàng đầu của LHQ là duy trì hoà bình và an ninh trên thế giới." },
+      { l: 1, ln: "Bài 1: Liên Hợp Quốc", q: "Liên hợp quốc được thành lập (1945) không nhằm mục tiêu nào sau đây?", o: ["Hợp tác quốc tế giữa các nước thành viên", "Duy trì hoà bình và an ninh trên thế giới", "Phát triển quan hệ hữu nghị giữa các dân tộc", "Duy trì Trật tự thế giới hai cực I-an-ta"], a: "Duy trì Trật tự thế giới hai cực I-an-ta", exp: "Trật tự hai cực I-an-ta là kết quả của sự phân chia phạm vi ảnh hưởng, không phải mục tiêu thành lập LHQ." },
+      { l: 1, ln: "Bài 1: Liên Hợp Quốc", q: "Một trong những điểm giống về mục đích thành lập của Liên hợp quốc và Hội quốc liên là đều muốn", o: ["duy trì hoà bình và an ninh thế giới", "ngăn chặn âm mưu bá chủ của Mỹ", "thực hiện các quyền tự do dân chủ", "trao đổi công nghệ và kinh nghiệm"], a: "duy trì hoà bình và an ninh thế giới", exp: "Cả Liên hợp quốc và Hội quốc liên đều được các nước thành lập sau chiến tranh thế giới với mục đích chung là duy trì hoà bình và an ninh thế giới." },
+      { l: 1, ln: "Bài 1: Liên Hợp Quốc", q: "Một trong những nguyên tắc hoạt động của LHQ được quy định trong Hiến chương LHQ là", o: ["tôn trọng các nghĩa vụ và luật pháp quốc tế", "tôn trọng quyết định của 5 nước Uỷ viên thường trực", "không đưa quân đội Liên hợp quốc vào các khu vực", "tôn trọng độc lập của 50 nước sáng lập"], a: "tôn trọng các nghĩa vụ và luật pháp quốc tế", exp: "Tôn trọng các nghĩa vụ và luật pháp quốc tế là nguyên tắc nền tảng của LHQ." },
+      { l: 1, ln: "Bài 1: Liên Hợp Quốc", q: "Trong quá trình hoạt động, LHQ đã thực hiện được vai trò quan trọng nào sau đây?", o: ["Ngăn chặn mọi cuộc chiến tranh ở các khu vực", "Góp phần chấm dứt nạn khủng bố trên toàn cầu", "Ngăn chặn không để xảy ra cuộc chiến tranh thế giới mới", "Góp phần chấm dứt tình trạng đói nghèo ở châu Phi"], a: "Ngăn chặn không để xảy ra cuộc chiến tranh thế giới mới", exp: "Thành tựu và vai trò lớn nhất của LHQ là ngăn chặn không để bùng nổ chiến tranh thế giới mới." },
+      { l: 1, ln: "Bài 1: Liên Hợp Quốc", q: "Cơ quan nào của Liên hợp quốc chịu trách nhiệm chính trong việc duy trì hoà bình và an ninh thế giới?", o: ["Đại hội đồng", "Ban thư ký", "Hội đồng bảo an", "Tòa án quốc tế"], a: "Hội đồng bảo an", exp: "Hội đồng Bảo an chịu trách nhiệm chính về gìn giữ hòa bình và an ninh quốc tế." },
+      { l: 1, ln: "Bài 1: Liên Hợp Quốc", q: "Cơ quan nào của Liên hợp quốc là tập hợp đại diện của tất cả các nước thành viên?", o: ["Đại hội đồng", "Ban thư ký", "Hội đồng bảo an", "Tòa án quốc tế"], a: "Đại hội đồng", exp: "Đại hội đồng là cơ quan quy tụ đại diện của tất cả các quốc gia thành viên LHQ." },
+      { l: 1, ln: "Bài 1: Liên Hợp Quốc", q: "Một trong những quốc gia Ủy viên thường trực Hội đồng Bảo an Liên hợp quốc là", o: ["Nhật", "Đức", "Anh", "Bỉ"], a: "Anh", exp: "5 ủy viên thường trực HĐBA gồm: Mỹ, Nga (trước là Liên Xô), Anh, Pháp, Trung Quốc." },
+      { l: 1, ln: "Bài 1: Liên Hợp Quốc", q: "Một trong những hạn chế lớn của tổ chức Liên hợp quốc hiện nay là", o: ["Có quá nhiều thành viên", "Bị các nước lớn chi phối", "Thiếu nhân sự chất lượng", "Không có trụ sở cố định"], a: "Bị các nước lớn chi phối", exp: "Hoạt động của LHQ trên thực tế thường bị các cường quốc lớn chi phối hoặc phủ quyết." },
+      { l: 1, ln: "Bài 1: Liên Hợp Quốc", q: "Đâu là nguyên nhân chủ yếu làm cho số lượng thành viên của Liên hợp quốc tăng nhanh trong giai đoạn 1945 – 2000?", o: ["Gia nhập Liên hợp quốc để nhận được viện trợ kinh tế", "Tác động của trật tự thế giới 2 cực và Chiến tranh lạnh", "Giai đoạn này có nhiều quốc gia đã giành được độc lập", "Nhiều vấn đề quá sức giải quyết đơn độc của các nước"], a: "Giai đoạn này có nhiều quốc gia đã giành được độc lập", exp: "Thắng lợi của phong trào giải phóng dân tộc ở Á, Phi, Mỹ Latinh làm sụp đổ hệ thống thuộc địa, hàng loạt quốc gia mới giành độc lập và gia nhập Liên hợp quốc." },
+      { l: 1, ln: "Bài 1: Liên Hợp Quốc", q: "Việt Nam đã vận dụng nguyên tắc nào sau đây của Hiến chương Liên hợp quốc để giải quyết vấn đề phức tạp ở Biển Đông hiện nay?", o: ["Tôn trọng chủ quyền và quyền tự quyết của các nước lớn", "Chủ động thương lượng, nhân nhượng để bảo đảm hoà bình", "Không cần sự hỗ trợ của các tổ chức ở khu vực và quốc tế", "Giải quyết các tranh chấp quốc tế bằng biện pháp hoà bình"], a: "Giải quyết các tranh chấp quốc tế bằng biện pháp hoà bình", exp: "Việt Nam luôn kiên trì giải quyết hòa bình các tranh chấp trên Biển Đông theo Hiến chương LHQ và UNCLOS 1982." },
+
+      // ==================== BÀI 2 (16 câu) ====================
+      { l: 2, ln: "Bài 2: Trật Tự Chiến Tranh Lạnh (P.1)", q: "Trật tự thế giới hai cực I-an-ta được hình thành bắt nguồn từ những quyết định của", o: ["Liên Xô và Mỹ ở Hội nghị Xan Phran-xi-xcô", "“Hội nghị tam cường” và Hội nghị Pốt-xđam (1945)", "Liên Xô, Mỹ, Anh trong Hội nghị Tê-hê-ran", "Hội nghị Tê-hê-ran (1943) và Hội nghị I-an-ta (1945)"], a: "“Hội nghị tam cường” và Hội nghị Pốt-xđam (1945)", exp: "Quyết định của Hội nghị tam cường (I-an-ta) và Pốt-xđam 1945 đặt nền tảng trật tự hai cực." },
+      { l: 2, ln: "Bài 2: Trật Tự Chiến Tranh Lạnh (P.1)", q: "Hội nghị I-an-ta (2/1945) được tiến hành trong giai đoạn nào của Chiến tranh thế giới thứ hai?", o: ["Vừa mới kết thúc", "Bùng nổ và lan rộng", "Giai đoạn sắp kết thúc", "Đang diễn ra ác liệt"], a: "Giai đoạn sắp kết thúc", exp: "Tháng 2/1945 là thời điểm phe Đồng minh phản công thắng lợi, chiến tranh sắp kết thúc." },
+      { l: 2, ln: "Bài 2: Trật Tự Chiến Tranh Lạnh (P.1)", q: "Những quốc gia nào sau đây tham dự Hội nghị I-an-ta (2/1945)?", o: ["Liên Xô, Mỹ, Pháp", "Liên Xô, Mỹ, Anh", "Trung Quốc, Mỹ, Anh", "Liên Xô, Anh, Pháp"], a: "Liên Xô, Mỹ, Anh", exp: "Ba nguyên thủ: Xtalin (Liên Xô), Ru-dơ-ven (Mỹ), Sớc-sin (Anh)." },
+      { l: 2, ln: "Bài 2: Trật Tự Chiến Tranh Lạnh (P.1)", q: "Mục tiêu chung được các cường quốc thỏa thuận trong Hội nghị I-an-ta (2/1945) là", o: ["Chấm dứt nội chiến ở Trung Quốc, Áo và Phần Lan", "Thủ tiêu chủ nghĩa thực dân và phân biệt chủng tộc", "Xây dựng nước Đức thống nhất và dân chủ", "Tiêu diệt tận gốc phát xít Đức và chủ nghĩa quân phiệt Nhật Bản"], a: "Tiêu diệt tận gốc phát xít Đức và chủ nghĩa quân phiệt Nhật Bản", exp: "Mục tiêu cấp bách số 1 là tiêu diệt tận gốc phát xít Đức và quân phiệt Nhật Bản." },
+      { l: 2, ln: "Bài 2: Trật Tự Chiến Tranh Lạnh (P.1)", q: "Nội dung tranh cãi gay gắt quyết liệt nhất trong Hội nghị I-an-ta (2/1945) là", o: ["Quốc gia nào sẽ tham chiến chống Nhật ở châu Á", "Phân chia phạm vi ảnh hưởng sau chiến tranh", "Ranh giới phân chia để chiếm đóng Triều Tiên", "Số phận của các nước phát xít sau chiến tranh"], a: "Phân chia phạm vi ảnh hưởng sau chiến tranh", exp: "Tranh cãi gay gắt nhất xoay quanh việc phân chia phạm vi đóng quân và ảnh hưởng ở châu Âu, châu Á." },
+      { l: 2, ln: "Bài 2: Trật Tự Chiến Tranh Lạnh (P.1)", q: "Một trong những khu vực được Hội nghị I-an-ta (1945) quy định thuộc phạm vi ảnh hưởng của Liên Xô là", o: ["Tây Âu", "Đông Âu", "Nhật Bản", "Triều Tiên"], a: "Đông Âu", exp: "Đông Đức và các nước Đông Âu thuộc phạm vi ảnh hưởng của Liên Xô." },
+      { l: 2, ln: "Bài 2: Trật Tự Chiến Tranh Lạnh (P.1)", q: "Một trong những khu vực được Hội nghị I-an-ta (1945) quy định thuộc phạm vi ảnh hưởng của Mỹ là", o: ["Tây Âu", "Đông Âu", "Mông Cổ", "Trung Đông"], a: "Tây Âu", exp: "Tây Âu, Tây Đức và Nam Triều Tiên thuộc phạm vi kiểm soát, ảnh hưởng của Mỹ và đồng minh." },
+      { l: 2, ln: "Bài 2: Trật Tự Chiến Tranh Lạnh (P.1)", q: "Quyết định nào sau đây KHÔNG phải của Hội nghị I-an-ta (2/1945)?", o: ["Thành lập tổ chức quốc tế là Liên hợp quốc", "Thống nhất tiêu diệt tận gốc chủ nghĩa phát xít", "Hình thành trật tự thế giới mới sau chiến tranh", "Phân chia phạm vi ảnh hưởng của Liên Xô, Mỹ"], a: "Hình thành trật tự thế giới mới sau chiến tranh", exp: "Hình thành trật tự thế giới mới là hệ quả diễn tiến thực tế sau chiến tranh, không phải quyết định nguyên văn thông qua tại hội nghị." },
+      { l: 2, ln: "Bài 2: Trật Tự Chiến Tranh Lạnh (P.1)", q: "Nội dung nào sau đây là đặc điểm nổi bật của trật tự thế giới được hình thành sau Chiến tranh thế giới thứ hai?", o: ["Một trật tự thế giới được thiết lập trên cơ sở nước thắng trận thống trị nước bại trận", "Xác lập trật tự thế giới mới của các nước tư bản chủ nghĩa do Mỹ đứng đầu, chi phối", "Hình thành trật tự thế giới hai cực đối lập: cực Liên Xô và cực Mỹ đứng đầu mỗi bên", "Trật tự thế giới được thiết lập trên cơ sở các nước thắng trận đoàn kết, đồng thuận"], a: "Hình thành trật tự thế giới hai cực đối lập: cực Liên Xô và cực Mỹ đứng đầu mỗi bên", exp: "Đặc điểm bao trùm là sự phân cực đối đầu giữa phe TBCN (Mỹ) và phe XHCN (Liên Xô)." },
+      { l: 2, ln: "Bài 2: Trật Tự Chiến Tranh Lạnh (P.1)", q: "Nội dung nào sau đây là nhân tố hàng đầu chi phối toàn bộ đời sống chính trị thế giới trong phần lớn thời gian nửa sau thế kỉ XX?", o: ["Cục diện trật tự hai cực, hai phe: tư bản chủ nghĩa và xã hội chủ nghĩa", "Hai hệ thống xã hội đối lập ra đời: tư bản chủ nghĩa và xã hội chủ nghĩa", "Xu hướng liên kết khu vực và xu thế toàn cầu hoá diễn ra mạnh mẽ", "Các cuộc “chiến tranh nóng” ở châu Á liên tiếp diễn ra không có hồi kết"], a: "Cục diện trật tự hai cực, hai phe: tư bản chủ nghĩa và xã hội chủ nghĩa", exp: "Cục diện hai cực hai phe chi phối toàn bộ quan hệ quốc tế từ sau 1945 đến 1991." },
+      { l: 2, ln: "Bài 2: Trật Tự Chiến Tranh Lạnh (P.1)", q: "Nguyên nhân chủ yếu dẫn tới cục diện hai cực, hai phe sau Chiến tranh thế giới thứ hai là gì?", o: ["Do sự đối lập về mục tiêu và chiến lược giữa hai cường quốc Liên Xô và Mỹ", "Mâu thuẫn về vấn đề thị trường và thuộc địa của các nước tư bản chủ nghĩa", "Trật tự thế giới có quá nhiều mâu thuẫn của các nước bại trận và thắng trận", "Ý muốn tiêu diệt Liên Xô của giới tư bản ở Mỹ để độc chiếm nguồn dầu mỏ"], a: "Do sự đối lập về mục tiêu và chiến lược giữa hai cường quốc Liên Xô và Mỹ", exp: "Sự đối lập gay gắt về ý thức hệ, mục tiêu và chiến lược bá chủ toàn cầu của Xô - Mỹ." },
+      { l: 2, ln: "Bài 2: Trật Tự Chiến Tranh Lạnh (P.1)", q: "Một trong những biểu hiện của xu thế hòa hoãn Đông – Tây là", o: ["Các cuộc gặp gỡ cấp cao Xô – Mỹ", "Khủng hoảng năng lượng, dầu mỏ", "Cách mạng Trung Quốc thắng lợi", "Sự vươn lên mạnh mẽ của Nhật Bản"], a: "Các cuộc gặp gỡ cấp cao Xô – Mỹ", exp: "Từ đầu thập niên 70, các cuộc tiếp xúc cấp cao Xô - Mỹ mở đầu cho xu thế hòa hoãn Đông - Tây." },
+      { l: 2, ln: "Bài 2: Trật Tự Chiến Tranh Lạnh (P.1)", q: "Năm 1989, Mỹ và Liên Xô đã có hành động nào sau đây?", o: ["Tuyên bố chung về vũ khí chiến lược", "Ký nhiều hiệp định thương mại tự do", "Tuyên bố chấm dứt Chiến tranh lạnh", "Cam kết hòa bình giữa Mỹ và Liên Xô"], a: "Tuyên bố chấm dứt Chiến tranh lạnh", exp: "Tháng 12/1989 tại đảo Man-ta, hai bên chính thức tuyên bố kết thúc Chiến tranh lạnh." },
+      { l: 2, ln: "Bài 2: Trật Tự Chiến Tranh Lạnh (P.1)", q: "Đâu là một trong những nguyên nhân Mỹ và Liên Xô quyết định chấm dứt cuộc Chiến tranh lạnh (1947 – 1989)?", o: ["Sự vươn lên mạnh mẽ của Nhật Bản, Tây Âu", "Các nước Cộng hoà trong liên bang đòi ly khai", "Nước Mỹ khủng hoảng kinh tế, chính trị sâu sắc", "Nhân dân hai nước đều phản đối Chiến tranh lạnh"], a: "Sự vươn lên mạnh mẽ của Nhật Bản, Tây Âu", exp: "Chạy đua vũ trang tốn kém làm suy giảm ưu thế trong khi Nhật Bản, Tây Âu vươn lên cạnh tranh gay gắt." },
+      { l: 2, ln: "Bài 2: Trật Tự Chiến Tranh Lạnh (P.1)", q: "Từ đầu những năm 70 của thế kỉ XX, quan hệ Mỹ – Liên Xô chuyển dần sang hòa dịu, sau đó kết thúc Chiến tranh lạnh (1989) là do", o: ["Chịu nhiều tốn kém và bị suy giảm thế mạnh về nhiều mặt", "Xu thế liên kết khu vực và toàn cầu hoá diễn ra mạnh mẽ", "Quá trình mở rộng không ngừng của Liên minh châu Âu (EU)", "Trật tự nhất siêu, nhiều cường đang trong quá trình mở rộng"], a: "Chịu nhiều tốn kém và bị suy giảm thế mạnh về nhiều mặt", exp: "Cả hai siêu cường đều kiệt quệ và suy giảm sức mạnh tổng hợp do chi phí đối đầu quân sự quá lớn." },
+      { l: 2, ln: "Bài 2: Trật Tự Chiến Tranh Lạnh (P.1)", q: "Sự kiện nào sau đây đánh dấu trật tự hai cực I-an-ta chấm dứt?", o: ["Liên Xô chính thức tan rã (12/1991)", "Chiến tranh lạnh kết thúc (1989)", "Bức tường Béc-lin sụp đổ (1989)", "Khủng hoảng năng lượng (1973)"], a: "Liên Xô chính thức tan rã (12/1991)", exp: "Sự sụp đổ của Liên Xô tháng 12/1991 làm sụp đổ hoàn toàn trật tự hai cực I-an-ta." },
+
+      // ==================== BÀI 3 (16 câu) ====================
+      { l: 3, ln: "Bài 3: Trật Tự Sau Chiến Tranh Lạnh", q: "Từ sau khi Chiến tranh lạnh kết thúc (1991), thế giới phát triển theo một trong những xu thế nào sau đây?", o: ["Đa cực, nhiều trung tâm", "Thỏa hiệp để ổn định toàn cầu", "Lấy chính trị làm nền tảng", "Hạn chế phổ biến vũ khí hạt nhân"], a: "Đa cực, nhiều trung tâm", exp: "Xu thế trật tự thế giới sau 1991 là định hình theo hướng đa cực, nhiều trung tâm." },
+      { l: 3, ln: "Bài 3: Trật Tự Sau Chiến Tranh Lạnh", q: "Nội dung nào sau đây KHÔNG phản ánh xu thế phát triển của thế giới sau Chiến tranh lạnh?", o: ["Một trật tự thế giới mới đang hình thành theo hướng đa cực", "Các nước điều chỉnh chiến lược tập trung phát triển kinh tế", "Các cuộc xung đột quân sự vẫn còn diễn ra ở một số khu vực", "Mỹ đang thực hiện âm mưu thiết lập lại trật tự thế giới đa cực"], a: "Mỹ đang thực hiện âm mưu thiết lập lại trật tự thế giới đa cực", exp: "Mỹ có mưu đồ thiết lập trật tự 'đơn cực' (nhất siêu) chứ không phải 'đa cực'." },
+      { l: 3, ln: "Bài 3: Trật Tự Sau Chiến Tranh Lạnh", q: "Xu thế chủ đạo trong quan hệ giữa các cường quốc sau Chiến tranh lạnh là", o: ["Đối thoại, thỏa hiệp, tránh xung đột trực tiếp", "Tôn trọng vai trò, nhiệm vụ của Liên hợp quốc", "Hợp tác, không cạnh tranh, không mâu thuẫn", "Hòa bình, không xung đột, tiến hành hợp tác"], a: "Đối thoại, thỏa hiệp, tránh xung đột trực tiếp", exp: "Dù cạnh tranh gay gắt, các cường quốc đều chọn đối thoại, thỏa hiệp và tránh đụng độ trực tiếp." },
+      { l: 3, ln: "Bài 3: Trật Tự Sau Chiến Tranh Lạnh", q: "Vì sao đến nay Mỹ vẫn không thể thực hiện ý đồ thiết lập trật tự thế giới “đơn cực”?", o: ["Do sự vươn lên của các cường quốc như Đức, Nhật Bản, Nga...", "Nước Mỹ đã suy yếu nghiêm trọng từ đầu thế kỷ XX", "Sự trỗi dậy của chủ nghĩa khủng bố đã ngăn cản mưu đồ của Mỹ", "Do có sự phát triển của phong trào đấu tranh giải phóng dân tộc"], a: "Do sự vươn lên của các cường quốc như Đức, Nhật Bản, Nga...", exp: "Tương quan lực lượng thay đổi với sự vươn lên mạnh mẽ của nhiều cường quốc và trung tâm kinh tế." },
+      { l: 3, ln: "Bài 3: Trật Tự Sau Chiến Tranh Lạnh", q: "Nội dung nào sau đây là xu thế phát triển của thế giới sau Chiến tranh lạnh được nhân dân các nước hi vọng, mong muốn trở thành hiện thực?", o: ["Đa cực, đa phe trong đối ngoại quốc tế", "Hòa bình, ổn định để cùng phát triển", "Liên kết và hội nhập giữa các nước lớn", "Phát triển kinh tế, quân sự là trung tâm"], a: "Hòa bình, ổn định để cùng phát triển", exp: "Hòa bình, ổn định để tập trung phát triển đời sống, kinh tế là khát vọng lớn nhất của nhân loại." },
+      { l: 3, ln: "Bài 3: Trật Tự Sau Chiến Tranh Lạnh", q: "“Lấy phát triển kinh tế làm trọng điểm” được xem là nội dung chiến lược chủ yếu của các nước trong thời kỳ nào?", o: ["Chiến tranh thế giới thứ hai kết thúc", "Sau khi cuộc Chiến tranh lạnh kết thúc", "Chủ nghĩa xã hội thành hệ thống thế giới", "Ngay sau khi Chiến tranh lạnh bắt đầu"], a: "Sau khi cuộc Chiến tranh lạnh kết thúc", exp: "Sau 1991, hầu hết quốc gia đều dồn toàn lực lấy phát triển kinh tế làm trọng tâm sức mạnh." },
+      { l: 3, ln: "Bài 3: Trật Tự Sau Chiến Tranh Lạnh", q: "Xu thế Toàn cầu hóa là hệ quả của", o: ["Cuộc cách mạng khoa học công nghệ", "Chiến tranh lạnh, trật tự hai cực I-an-ta", "Cách mạng công nghiệp thế kỷ XVII", "Cuộc khủng hoảng năng lượng (1973)"], a: "Cuộc cách mạng khoa học công nghệ", exp: "Cách mạng khoa học - công nghệ hiện đại thúc đẩy lực lượng sản xuất, sinh ra toàn cầu hóa." },
+      { l: 3, ln: "Bài 3: Trật Tự Sau Chiến Tranh Lạnh", q: "Một trong những biểu hiện của xu thế Toàn cầu hóa là", o: ["Sự gia tăng của thương mại thế giới", "Mâu thuẫn giữa hai siêu cường Xô, Mỹ", "Xu thế hoà hoãn Đông, Tây thế kỷ XX", "Thế giới đã chia thành hai cực, hai phe"], a: "Sự gia tăng của thương mại thế giới", exp: "Gia tăng thương mại quốc tế, dòng vốn đầu tư và hợp tác kinh tế là biểu hiện rõ nhất." },
+      { l: 3, ln: "Bài 3: Trật Tự Sau Chiến Tranh Lạnh", q: "Từ sau Chiến tranh lạnh, các nước trên thế giới có sự điều chỉnh quan hệ theo hướng đối thoại, thỏa hiệp và tránh xung đột trực tiếp, chủ yếu vì lí do nào sau đây?", o: ["Hợp tác địa – chính trị trở thành nội dung căn bản giữa các nước", "Từng bước giảm bớt số lượng vũ khí hạt nhân của các cường quốc", "Muốn có môi trường thuận lợi để vươn lên xác lập vị thế quốc tế", "Cần tập trung vào cuộc đấu tranh chống lại chủ nghĩa khủng bố"], a: "Muốn có môi trường thuận lợi để vươn lên xác lập vị thế quốc tế", exp: "Mọi quốc gia đều cần môi trường hòa bình thuận lợi để vươn lên xác lập vị thế quốc gia." },
+      { l: 3, ln: "Bài 3: Trật Tự Sau Chiến Tranh Lạnh", q: "Khẳng định Toàn cầu hóa là một xu thế khách quan, một thực tế không thể đảo ngược, vì", o: ["Đó là hệ quả tất yếu của xu thế hòa hoãn Đông – Tây", "Nó phản ánh quy luật cạnh tranh của thị trường quốc tế", "Là kết quả của việc thống nhất thị trường giữa các nước", "Hệ quả tất yếu của cuộc cách mạng khoa học – công nghệ"], a: "Hệ quả tất yếu của cuộc cách mạng khoa học – công nghệ", exp: "Toàn cầu hóa bắt nguồn khách quan từ bước nhảy vọt của khoa học - công nghệ hiện đại." },
+      { l: 3, ln: "Bài 3: Trật Tự Sau Chiến Tranh Lạnh", q: "Nhân tố nào sau đây đóng vai trò quyết định để các cường quốc tham gia xác lập trật tự thế giới mới sau Chiến tranh lạnh?", o: ["Sức mạnh tổng hợp của quốc gia, trong đó kinh tế vẫn là trụ cột", "Là 1 trong 5 cường quốc của Hội đồng Bảo an Liên hợp quốc", "Sự ra đời và ngày càng mở rộng của các tổ chức liên kết khu vực", "Sức mạnh quân sự của quốc gia với lực lượng quân sự hùng hậu"], a: "Sức mạnh tổng hợp của quốc gia, trong đó kinh tế vẫn là trụ cột", exp: "Sau 1991, sức mạnh thực sự để định hình vị thế là sức mạnh tổng hợp quốc gia, nòng cốt là kinh tế." },
+      { l: 3, ln: "Bài 3: Trật Tự Sau Chiến Tranh Lạnh", q: "Sau Chiến tranh lạnh, các quốc gia nào sau đây là một trong những trung tâm quyền lực đang vươn lên khẳng định sức mạnh về kinh tế, quân sự và chính trị đối với quốc tế?", o: ["Nhật Bản và Nam Phi", "Trung Quốc và Ấn Độ", "Mỹ, Anh và Tây Ban Nha", "Liên bang Nga và Mông Cổ"], a: "Trung Quốc và Ấn Độ", exp: "Trung Quốc và Ấn Độ là 2 trung tâm quyền lực mới nổi bật vươn lên mạnh mẽ." },
+      { l: 3, ln: "Bài 3: Trật Tự Sau Chiến Tranh Lạnh", q: "Nội dung nào sau đây KHÔNG phải là biểu hiện của xu thế đa cực trong quan hệ quốc tế sau Chiến tranh lạnh?", o: ["Mỹ vẫn là cường quốc số 1 thế giới, nhưng đã suy giảm so với trước", "Bên cạnh Mỹ, nhiều trung tâm quyền lực cũng xuất hiện và phát triển", "Các công ty xuyên quốc gia của Mỹ vươn ra chi phối nền kinh tế toàn cầu", "Các trung tâm, tổ chức kinh tế, tài chính quốc tế và khu vực có vai trò lớn"], a: "Các công ty xuyên quốc gia của Mỹ vươn ra chi phối nền kinh tế toàn cầu", exp: "Các công ty Mỹ chi phối kinh tế phản ánh thế mạnh của Mỹ và toàn cầu hóa, không phải biểu hiện của xu thế đa cực." },
+      { l: 3, ln: "Bài 3: Trật Tự Sau Chiến Tranh Lạnh", q: "Một trật tự thế giới mà ở đó các nước lớn, các trung tâm kinh tế – tài chính lớn như Mỹ, Nhật Bản, Trung Quốc, Ấn Độ, Liên bang Nga,... có vị thế đối với quan hệ quốc tế được gọi là trật tự", o: ["Đa cực, nhiều trung tâm", "Đơn cực, nhất siêu", "Đa phương hóa", "Tam cường, đa phương"], a: "Đa cực, nhiều trung tâm", exp: "Quyền lực chia sẻ cho nhiều trung tâm được gọi là trật tự thế giới đa cực, nhiều trung tâm." },
+      { l: 3, ln: "Bài 3: Trật Tự Sau Chiến Tranh Lạnh", q: "Trong xu thế phát triển chung của thế giới hiện nay, thời cơ Việt Nam có thể tận dụng để xây dựng và phát triển đất nước là gì?", o: ["Không bị áp dụng luật chống bán phá giá", "Sự ổn định tình hình chính trị trong nước", "Mua được các bằng phát minh với giá rẻ", "Thu hút vốn, tiếp thu thành tựu khoa học"], a: "Thu hút vốn, tiếp thu thành tựu khoa học", exp: "Thời cơ lớn nhất của Việt Nam khi mở cửa hội nhập là tranh thủ vốn đầu tư và thành tựu khoa học - công nghệ." },
+      { l: 3, ln: "Bài 3: Trật Tự Sau Chiến Tranh Lạnh", q: "Nhận định nào sau đây là đúng về những chính sách mà Việt Nam có thể áp dụng để hội nhập kinh tế thành công với thế giới?", o: ["Xây dựng kinh tế tự chủ, phát huy lợi thế đất nước", "Liên kết hợp tác chặt chẽ với các nước Đông Nam Á", "Tìm kiếm những nguồn vốn viện trợ không hoàn lại", "Gia nhập vào tất cả các tổ chức thương mại thế giới"], a: "Xây dựng kinh tế tự chủ, phát huy lợi thế đất nước", exp: "Đường lối đúng đắn: hội nhập quốc tế gắn liền với xây dựng nền kinh tế độc lập, tự chủ và phát huy nội lực." },
+
+      // ==================== BÀI 4 (20 câu) ====================
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Hiệp hội các quốc gia Đông Nam Á (ASEAN) ra đời (1967) không gắn với", o: ["cuộc Cách mạng công nghiệp lần thứ ba đã và đang diễn ra.", "sự kiện nhiều nước trong khu vực đã giành được độc lập dân tộc.", "cuộc Chiến tranh lạnh đang diễn ra, tác động đến nhiều nước.", "mục tiêu liên kết khu vực để cùng chống chủ nghĩa thực dân."], a: "mục tiêu liên kết khu vực để cùng chống chủ nghĩa thực dân.", exp: "Khi thành lập (1967), các nước hướng đến hợp tác kinh tế, văn hóa và duy trì hòa bình khu vực chứ không phải liên minh chống chủ nghĩa thực dân." },
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Một trong những xu thế xuất hiện từ sau Chiến tranh thế giới thứ hai (1945) là", o: ["Chống khủng bố.", "Liên kết khu vực.", "Thực dân hóa.", "Toàn cầu hóa."], a: "Liên kết khu vực.", exp: "Xu thế liên kết khu vực (như EEC ở châu Âu, ASEAN ở Đông Nam Á) nở rộ mạnh mẽ sau Chiến tranh thế giới thứ hai." },
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Ngày 8-8-1967, tại Băng - Cốc (Thái Lan) đã diễn ra sự kiện nào?", o: ["Tuyên bố thành lập tổ chức ASEAN.", "Vấn đề Cam-pu-chia được giải quyết.", "Lễ kết nạp Việt Nam làm thành viên.", "Hiệp ước Ba-li đã được thông qua."], a: "Tuyên bố thành lập tổ chức ASEAN.", exp: "Ngày 8/8/1967, 5 nước sáng lập đã ký Tuyên bố Băng Cốc chính thức khai sinh tổ chức ASEAN." },
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Nhận định nào sau đây không đúng về thành viên sáng lập ASEAN?", o: ["Gồm 5 nước: Thái Lan, Ma-lai-xi-a, In-đô-nê-xi-a, Phi-líp-pin và Xin-ga-po.", "Gồm các nước Đông Nam Á hải đảo và Đông Nam Á lục địa.", "Tham gia sáng lập tổ chức chỉ có các nước Đông Nam Á lục địa.", "Tuy khác biệt về ngôn ngữ nhưng các nước có nhu cầu hợp tác."], a: "Tham gia sáng lập tổ chức chỉ có các nước Đông Nam Á lục địa.", exp: "5 nước sáng lập gồm cả các quốc gia hải đảo (In-đô-nê-xi-a, Phi-líp-pin, Xin-ga-po) và lục địa/bán đảo (Thái Lan, Ma-lai-xi-a)." },
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Một trong những mục đích thành lập của tổ chức ASEAN là", o: ["đưa Đông Nam Á trở thành số 1 thế giới.", "xây dựng khối tư bản chủ nghĩa phát triển.", "thúc đẩy hòa bình – ổn định của khu vực.", "thúc đẩy sự hợp tác toàn diện, thống nhất."], a: "thúc đẩy hòa bình – ổn định của khu vực.", exp: "Mục đích cơ bản hàng đầu được ghi rõ trong Tuyên bố Băng Cốc là thúc đẩy hòa bình và ổn định khu vực." },
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Văn kiện nào đã nêu rõ mục đích thành lập của tổ chức ASEAN?", o: ["Tuyên bố ASEAN.", "Hiệp định Giơ-ne-vơ.", "Hiệp định Paris.", "Tuyên bố Lahay."], a: "Tuyên bố ASEAN.", exp: "Tuyên bố ASEAN (Tuyên bố Băng Cốc 8/8/1967) đã xác định rõ tôn chỉ và mục đích thành lập của hiệp hội." },
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Quốc gia nào là thành viên thứ 10 của ASEAN?", o: ["Việt Nam.", "Thái Lan.", "Mi-an-ma.", "Cam-pu-chia."], a: "Cam-pu-chia.", exp: "Cam-pu-chia gia nhập ngày 30/4/1999, trở thành thành viên thứ 10, hoàn tất ý tưởng ASEAN toàn khu vực." },
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Ba nước Đông Dương và Mi-an-ma gia nhập ASEAN trong bối cảnh nào sau đây?", o: ["Chủ nghĩa xã hội trở thành hệ thống thế giới.", "Bán đảo Triều Tiên được thống nhất trở lại.", "Xu thế toàn cầu hoá đang diễn ra mạnh mẽ.", "Xu thế hoà hoãn Đông – Tây đang diễn ra."], a: "Xu thế toàn cầu hoá đang diễn ra mạnh mẽ.", exp: "Vào thập niên 90 của thế kỷ XX, Chiến tranh lạnh chấm dứt và xu thế toàn cầu hóa bùng nổ mạnh mẽ trên toàn thế giới." },
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Ngay sau khi thành lập, trong giai đoạn 1967 – 1976 ASEAN đã", o: ["bước đầu phát triển về cơ cấu tổ chức, nguyên tắc hoạt động.", "quyết định thành lập Cộng đồng ASEAN.", "phát triển mạnh về số thành viên, từ 5 nước lên 10 nước.", "tham gia giải quyết việc lập lại hoà bình ở Cam-pu-chia."], a: "bước đầu phát triển về cơ cấu tổ chức, nguyên tắc hoạt động.", exp: "Giai đoạn đầu 1967 - 1976 là thời kỳ non trẻ, ASEAN tập trung bước đầu xây dựng bộ máy tổ chức và định hình nguyên tắc sinh hoạt chung." },
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Nội dung nào sau đây là một trong những hoạt động nổi bật của Hiệp hội các quốc gia Đông Nam Á (ASEAN) trong giai đoạn 1976 – 1999?", o: ["Phát triển số lượng thành viên, từ 5 nước lên 10 nước.", "Hợp tác hiệu quả trong hoạt động chống chủ nghĩa khủng bố.", "Bước đầu phát triển về cơ cấu tổ chức, nguyên tắc hoạt động.", "Các nước tập trung hợp tác trên lĩnh vực chính trị - an ninh."], a: "Phát triển số lượng thành viên, từ 5 nước lên 10 nước.", exp: "Trong giai đoạn 1976 - 1999, ASEAN hoàn thành quá trình mở rộng từ 5 lên đủ 10 thành viên Đông Nam Á." },
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Nội dung nào sau đây là một trong những thành tựu về chính trị - an ninh của Hiệp hội các quốc gia Đông Nam Á (ASEAN) trong giai đoạn 1976 – 1999?", o: ["Tham gia vào giải quyết việc lập lại hoà bình ở Cam-pu-chia.", "Bước đầu phát triển về cơ cấu tổ chức, nguyên tắc hoạt động.", "Các nước tập trung hợp tác trên lĩnh vực chính trị – an ninh.", "Hợp tác hiệu quả trong hoạt động chống chủ nghĩa khủng bố."], a: "Tham gia vào giải quyết việc lập lại hoà bình ở Cam-pu-chia.", exp: "Thành tựu chính trị - ngoại giao nổi bật nhất là việc ASEAN tích cực tham gia dàn xếp hòa bình giải quyết vấn đề Campuchia." },
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Nội dung nào sau đây là một trong những hoạt động nổi bật của Hiệp hội các quốc gia Đông Nam Á (ASEAN) trong giai đoạn 1999 – 2015?", o: ["Họp bàn và đã thông qua bản Hiến chương ASEAN.", "Hoàn thiện cơ cấu tổ chức và nguyên tắc hoạt động.", "Tham gia giải quyết vấn đề hoà bình ở In-đô-nê-xi-a.", "Hoàn thành việc kết nạp Đông Ti-mo vào ASEAN."], a: "Họp bàn và đã thông qua bản Hiến chương ASEAN.", exp: "Bản Hiến chương ASEAN được ký kết năm 2007 (có hiệu lực từ 2008), tạo cơ sở pháp lý và thể chế vững chắc cho hiệp hội." },
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Một trong những quốc gia tham gia sáng lập tổ chức ASEAN (1967) là", o: ["Cam-pu-chia.", "Việt Nam.", "Thái Lan.", "Bru-nây."], a: "Thái Lan.", exp: "5 quốc gia sáng lập gồm: In-đô-nê-xi-a, Ma-lai-xi-a, Phi-líp-pin, Xin-ga-po và Thái Lan." },
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Một trong những mục tiêu của tổ chức ASEAN khi thành lập là", o: ["phát triển kinh tế và văn hóa thông qua những nỗ lực hợp tác chung.", "tăng cường quan hệ hợp tác mọi mặt nhằm phát triển kinh tế - xã hội.", "để cùng có quan hệ chính trị, giúp đỡ Đông Dương giành lại độc lập.", "để giải quyết vấn đề xung đột Campuchia và tranh chấp ở Biển Đông."], a: "phát triển kinh tế và văn hóa thông qua những nỗ lực hợp tác chung.", exp: "Tuyên bố Băng Cốc 1967 nêu rõ mục tiêu thúc đẩy tăng trưởng kinh tế, tiến bộ xã hội và phát triển văn hóa của khu vực." },
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Một trong những nguyên nhân thúc đẩy sự ra đời của tổ chức ASEAN là", o: ["hợp tác để cùng nhau phát triển.", "thành lập một liên minh quân sự.", "tiến tới thành lập nước Liên bang.", "tổ chức lại trật tự khu vực châu Á."], a: "hợp tác để cùng nhau phát triển.", exp: "Yêu cầu liên kết, hợp tác phát triển kinh tế và duy trì môi trường hòa bình độc lập là động lực chủ yếu khai sinh ASEAN." },
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Sự kiện Việt Nam gia nhập ASEAN (1995), đã tác động như thế nào đến sự phát triển của tổ chức này?", o: ["Đập tan âm mưu nô dịch các nước ASEAN.", "Củng cố nền độc lập mới ở Đông Nam Á.", "Đẩy nhanh quá trình phát triển của ASEAN.", "Thúc đẩy nhanh quá trình phi thực dân hóa."], a: "Đẩy nhanh quá trình phát triển của ASEAN.", exp: "Việt Nam gia nhập đã chấm dứt hoàn toàn sự đối đầu giữa hai nhóm nước Đông Dương và ASEAN, đẩy nhanh tiến trình liên kết toàn khu vực." },
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Đâu là nguyên nhân đã thúc đẩy Việt Nam gia nhập tổ chức ASEAN?", o: ["Quan hệ ASEAN và Việt Nam chuyển sang đối thoại, hợp tác.", "Đây nội dung trong chính sách đối ngoại được Liên Xô đồng ý.", "Tất cả các nước Đông Nam Á đã gia nhập vào tổ chức ASEAN.", "Tổ chức ASEAN phù hợp với yêu cầu phát triển của Việt Nam."], a: "Tổ chức ASEAN phù hợp với yêu cầu phát triển của Việt Nam.", exp: "Gia nhập ASEAN phù hợp hoàn toàn với đường lối Đổi mới, mở cửa hội nhập và phát triển kinh tế của nước ta." },
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Nội dung nào sau đây không phản ánh vai trò của tổ chức ASEAN đối với khu vực Đông Nam Á?", o: ["Là nhân tố hàng đầu đảm bảo môi trường hòa bình, ổn định ở khu vực.", "Quyết định sự phát triển kinh tế - xã hội của các quốc gia trong khu vực.", "Củng cố và tăng cường quan hệ hợp tác giữa các nước ở trong khu vực.", "Thúc đẩy sự tăng trưởng về kinh tế của các nước thành viên ASEAN."], a: "Quyết định sự phát triển kinh tế - xã hội của các quốc gia trong khu vực.", exp: "Sự phát triển kinh tế - xã hội do nội lực của từng nước tự quyết định, ASEAN chỉ giữ vai trò hỗ trợ và xúc tác hợp tác." },
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Nội dung nào phản ánh không đúng vai trò của tổ chức ASEAN đối với việc bảo vệ hòa bình, ổn định ở khu vực và Biển Đông?", o: ["Đoàn kết nhất trí và thể hiện vai trò, tinh thần trách nhiệm cao.", "Khẳng định các nguyên tắc của luật pháp quốc tế và ASEAN.", "Lên án, phản đối hành động xâm phạm chủ quyền các quốc gia.", "Dùng biện pháp quân sự để bảo vệ hòa bình, ổn định ở khu vực."], a: "Dùng biện pháp quân sự để bảo vệ hòa bình, ổn định ở khu vực.", exp: "ASEAN luôn kiên định giải quyết tranh chấp bằng đàm phán, hòa bình và luật pháp quốc tế (UNCLOS 1982, DOC), không can thiệp quân sự." },
+      { l: 4, ln: "Bài 4: Sự Ra Đời & Phát Triển Của ASEAN", q: "Nội dung nào không phản ánh đúng những cơ hội khi Việt Nam gia nhập tổ chức ASEAN?", o: ["Thu hút vốn đầu tư và khoa học - công nghệ tiên tiến.", "Tăng cường giao lưu về mọi mặt và mở rộng thị trường.", "Đẩy mạnh được công nghiệp hóa, hiện đại hóa đất nước.", "Tranh thủ viện trợ để giải quyết khó khăn ở trong nước."], a: "Tranh thủ viện trợ để giải quyết khó khăn ở trong nước.", exp: "Việt Nam tham gia ASEAN trên tinh thần bình đẳng, hợp tác cùng có lợi chứ không nhằm ỷ lại hay trông chờ viện trợ từ bên ngoài." },
+
+      // ==================== BÀI 5 (16 câu) ====================
+      { l: 5, ln: "Bài 5: Cộng Đồng ASEAN", q: "Ý tưởng về xây dựng Cộng đồng ASEAN được khởi nguồn từ khi", o: ["các nước ASEAN kí kết Hiệp ước Ba-li (1976).", "thành lập tổ chức ASEAN (1967) tại Thái Lan.", "tổ chức ASEAN có đủ 10 nước thành viên (1999).", "“vấn đề Cam-pu-chia” được giải quyết (1991)."], a: "thành lập tổ chức ASEAN (1967) tại Thái Lan.", exp: "Ý tưởng manh nha từ Tuyên bố Băng Cốc (1967) khi các nước sáng lập hướng tới một cộng đồng hòa bình và thịnh vượng." },
+      { l: 5, ln: "Bài 5: Cộng Đồng ASEAN", q: "Trong Tuyên bố Băng Cốc (1967), các nước thành viên ASEAN đã đề ra ý tưởng nào sau đây?", o: ["Xây dựng một cộng đồng các nước Đông Nam Á hòa bình và thịnh vượng.", "Tổ chức Đông Nam Á thành một khu vực mậu dịch tự do trong vòng 10 năm.", "Thành lập tổ chức liên minh chính trị – quân sự của các nước trong khu vực.", "Thúc đẩy quan hệ kinh tế, văn hoá giữa ASEAN và Cộng đồng châu Âu (EC)."], a: "Xây dựng một cộng đồng các nước Đông Nam Á hòa bình và thịnh vượng.", exp: "Tuyên bố Băng Cốc 1967 nêu rõ ý tưởng gắn kết các quốc gia thành một cộng đồng hòa bình và thịnh vượng." },
+      { l: 5, ln: "Bài 5: Cộng Đồng ASEAN", q: "ASEAN chính thức khẳng định ý tưởng thành lập Cộng đồng ASEAN tại Hội nghị nào sau đây?", o: ["Hội nghị cấp cao ASEAN lần thứ 13 tại Xin-ga-po (2007).", "Hội nghị cấp cao ASEAN lần thứ nhất tại In-đô-nê-xi-a (1976).", "Hội nghị cấp cao ASEAN không chính thức ở Ma-lai-xi-a (1997).", "Hội nghị cấp cao ASEAN lần thứ 16 tại Hà Nội (2010)."], a: "Hội nghị cấp cao ASEAN không chính thức ở Ma-lai-xi-a (1997).", exp: "Tại Hội nghị Cấp cao không chính thức lần 2 tại Cua-la Lăm-pơ (1997), văn kiện 'Tầm nhìn ASEAN 2020' đã chính thức xác lập ý tưởng này." },
+      { l: 5, ln: "Bài 5: Cộng Đồng ASEAN", q: "Xây dựng Cộng đồng ASEAN, định hướng cho sự phát triển trong tương lai của ASEAN là một trong những nội dung quan trọng của văn kiện nào sau đây?", o: ["Tuyên bố Cua-la Lăm-pơ (1971).", "Tuyên bố Băng Cốc (1967).", "Hiến chương ASEAN (2007).", "Tầm nhìn ASEAN 2020."], a: "Tầm nhìn ASEAN 2020.", exp: "Tầm nhìn ASEAN 2020 (1997) định ra lộ trình và mục tiêu chiến lược để xây dựng cộng đồng trong thế kỷ XXI." },
+      { l: 5, ln: "Bài 5: Cộng Đồng ASEAN", q: "Nội dung nào sau đây là một trong những mục tiêu xây dựng Cộng đồng ASEAN?", o: ["Thiết lập quan hệ hợp tác chiến lược với tất cả các tổ chức liên kết kinh tế thế giới.", "Đưa ASEAN trở thành một cộng đồng với chính sách đối ngoại và an ninh chung.", "Tạo ra một cộng đồng ASEAN cạnh tranh hiệu quả với các tổ chức hợp tác khu vực.", "Đưa ASEAN trở thành một cộng đồng với ba trụ cột có mức độ liên kết sâu rộng hơn."], a: "Đưa ASEAN trở thành một cộng đồng với ba trụ cột có mức độ liên kết sâu rộng hơn.", exp: "Mục tiêu trọng tâm là liên kết sâu rộng và toàn diện hơn trên 3 trụ cột vững chắc: APSC, AEC và ASCC." },
+      { l: 5, ln: "Bài 5: Cộng Đồng ASEAN", q: "Năm 2015, các nhà lãnh đạo ASEAN kí kết Tuyên bố Cua-la Lăm-pơ, đánh dấu sự ra đời của tổ chức nào sau đây?", o: ["Hiệp hội các quốc gia Đông Nam Á.", "Cộng đồng ASEAN.", "Liên minh vì sự tiến bộ Đông Nam Á.", "Tổ chức phòng thủ Đông Nam Á."], a: "Cộng đồng ASEAN.", exp: "Tuyên bố Cua-la Lăm-pơ (11/2015) chính thức tuyên bố thành lập Cộng đồng ASEAN vào ngày 31/12/2015." },
+      { l: 5, ln: "Bài 5: Cộng Đồng ASEAN", q: "Cộng đồng ASEAN được xây dựng dựa trên một trong những trụ cột nào sau đây?", o: ["Cộng đồng Chính trị – An ninh ASEAN.", "Cộng đồng Quân sự – An ninh ASEAN.", "Cộng đồng Khoa học kĩ thuật – Giáo dục ASEAN.", "Cộng đồng Quốc phòng – An ninh ASEAN."], a: "Cộng đồng Chính trị – An ninh ASEAN.", exp: "3 trụ cột chính thức gồm: Chính trị - An ninh (APSC), Kinh tế (AEC) và Văn hóa - Xã hội (ASCC)." },
+      { l: 5, ln: "Bài 5: Cộng Đồng ASEAN", q: "Cộng đồng nào sau đây có nội dung tạo dựng bản sắc ASEAN và thu hẹp khoảng cách phát triển?", o: ["Cộng đồng Khoa học – Công nghệ ASEAN.", "Cộng đồng Văn hóa – Thể thao ASEAN.", "Cộng đồng Thương mại – Tài chính ASEAN.", "Cộng đồng Văn hóa – Xã hội ASEAN."], a: "Cộng đồng Văn hóa – Xã hội ASEAN.", exp: "Cộng đồng Văn hóa - Xã hội ASEAN (ASCC) phụ trách việc xây dựng bản sắc, gắn kết xã hội và thu hẹp khoảng cách phát triển giữa các nước." },
+      { l: 5, ln: "Bài 5: Cộng Đồng ASEAN", q: "“Xây dựng một môi trường hòa bình và an ninh cho phát triển ở khu vực Đông Nam Á” là một trong những mục tiêu của", o: ["Cộng đồng Kinh tế – Tài chính ASEAN.", "Cộng đồng Văn hoá – Xã hội ASEAN.", "Cộng đồng Văn hoá – Thể thao ASEAN.", "Cộng đồng Chính trị – An ninh ASEAN."], a: "Cộng đồng Chính trị – An ninh ASEAN.", exp: "Bảo đảm môi trường hòa bình, ổn định và an ninh chung là sứ mệnh then chốt của Cộng đồng Chính trị - An ninh (APSC)." },
+      { l: 5, ln: "Bài 5: Cộng Đồng ASEAN", q: "“Xây dựng ASEAN thành một thị trường và một hệ thống sản xuất thống nhất, trong đó có sự lưu chuyển tự do của hàng hóa, dịch vụ, đầu tư, vốn và lao động có tay nghề” là một trong những mục tiêu của", o: ["Cộng đồng Kinh tế ASEAN.", "Cộng đồng Văn hóa – Xã hội ASEAN.", "Cộng đồng Văn hóa – Thể thao ASEAN.", "Cộng đồng Chính trị – An ninh ASEAN."], a: "Cộng đồng Kinh tế ASEAN.", exp: "Đó chính là mục tiêu cơ bản hàng đầu của Cộng đồng Kinh tế ASEAN (AEC)." },
+      { l: 5, ln: "Bài 5: Cộng Đồng ASEAN", q: "Hoạt động của Cộng đồng Kinh tế ASEAN có tác động nào sau đây đến thị trường các nước?", o: ["Thúc đẩy sự độc quyền về hàng hoá các nước.", "Thúc đẩy chính sách cạnh tranh về kinh tế.", "Hạn chế sự phát triển của thương mại điện tử.", "Vấn đề sở hữu trí tuệ không được đảm bảo."], a: "Thúc đẩy chính sách cạnh tranh về kinh tế.", exp: "AEC loại bỏ rào cản thương mại, thúc đẩy thị trường tự do và hoàn thiện chính sách cạnh tranh bình đẳng, lành mạnh." },
+      { l: 5, ln: "Bài 5: Cộng Đồng ASEAN", q: "Một trong những nội dung chính của Cộng đồng Văn hóa – Xã hội ASEAN là", o: ["Tạo dựng bản sắc của các nước.", "Nới rộng khoảng cách phát triển.", "Xây dựng thị trường thống nhất.", "Phát triển con người."], a: "Phát triển con người.", exp: "Trụ cột Văn hóa - Xã hội đặt con người ở vị trí trung tâm, tập trung phát triển nguồn nhân lực và phúc lợi xã hội." },
+      { l: 5, ln: "Bài 5: Cộng Đồng ASEAN", q: "Sau khi thành lập, Cộng đồng ASEAN sẽ gặp phải một trong những thách thức nào sau đây trong quá trình hoạt động?", o: ["Có khoảng cách địa lí giữa hai nhóm nước lục địa và hải đảo.", "Nhiều nước vẫn chưa tham gia các diễn đàn lớn trên thế giới.", "Chưa có chiến lược mở rộng quan hệ hợp tác ngoài khu vực.", "Sự đa dạng chế độ chính trị và đường lối chiến lược ở mỗi nước."], a: "Sự đa dạng chế độ chính trị và đường lối chiến lược ở mỗi nước.", exp: "Sự khác biệt đa dạng về thể chế chính trị, tôn giáo, văn hóa và lợi ích chiến lược riêng là thách thức lớn nhất của khối." },
+      { l: 5, ln: "Bài 5: Cộng Đồng ASEAN", q: "Nội dung nào sau đây không phải là một trong những thách thức của Cộng đồng ASEAN?", o: ["Sự chênh lệch về trình độ phát triển giữa các nước.", "Tình hình Biển Đông đang trở nên phức tạp hơn.", "Có sự đa dạng về chế độ chính trị giữa các nước.", "Chưa có vị thế trong khu vực và trên trường quốc tế."], a: "Chưa có vị thế trong khu vực và trên trường quốc tế.", exp: "ASEAN đã khẳng định vị thế trung tâm và có uy tín cao trên trường quốc tế, nên nhận định 'chưa có vị thế' là không đúng." },
+      { l: 5, ln: "Bài 5: Cộng Đồng ASEAN", q: "Nội dung nào sau đây là một trong những triển vọng của Cộng đồng ASEAN?", o: ["Có quan hệ đối tác chiến lược toàn diện với tất cả các nước châu Á.", "Mức độ liên kết ngày càng chặt chẽ và sâu rộng trên cả ba trụ cột.", "Có tốc độ tăng trưởng kinh tế và phúc lợi xã hội cao nhất thế giới.", "Có vai trò định hướng và quyết định tại tất cả các diễn đàn quốc tế."], a: "Mức độ liên kết ngày càng chặt chẽ và sâu rộng trên cả ba trụ cột.", exp: "Triển vọng then chốt là mức độ liên kết giữa các nước thành viên ngày càng hoàn thiện, chặt chẽ trên cả ba trụ cột." },
+      { l: 5, ln: "Bài 5: Cộng Đồng ASEAN", q: "Nội dung nào sau đây không phải triển vọng của Cộng đồng ASEAN?", o: ["Có quan hệ rộng mở với các đối tác ngoài khu vực Đông Nam Á.", "Mức độ liên kết ngày càng chặt chẽ và sâu rộng trên cả ba trụ cột.", "Có tốc độ tăng trưởng kinh tế và phúc lợi xã hội cao nhất thế giới.", "Thể chế, chính sách và cơ chế hợp tác từng bước hoàn thiện hơn."], a: "Có tốc độ tăng trưởng kinh tế và phúc lợi xã hội cao nhất thế giới.", exp: "ASEAN hướng đến tăng trưởng năng động và bền vững, không đề ra mục tiêu phóng đại 'cao nhất thế giới'." },
+
+      // ==================== BÀI 6 (18 câu) ====================
+      { l: 6, ln: "Bài 6: Cách Mạng Tháng Tám 1945", q: "Tổng khởi nghĩa tháng Tám năm 1945 ở Việt Nam nổ ra trong bối cảnh quốc tế nào sau đây?", o: ["Phe Đồng minh vừa được thành lập và tuyên chiến với phát xít.", "Quân phiệt Nhật Bản đầu hàng quân Đồng minh không điều kiện.", "Chiến tranh lạnh bùng nổ và lôi kéo nhiều quốc gia tham chiến.", "Đức mở cuộc tấn công Liên Xô, bị Hồng quân Liên Xô đánh bại."], a: "Quân phiệt Nhật Bản đầu hàng quân Đồng minh không điều kiện.", exp: "Sự kiện phát xít Nhật đầu hàng Đồng minh (15/8/1945) đã tạo ra thời cơ khách quan vô cùng thuận lợi cho cách mạng nước ta." },
+      { l: 6, ln: "Bài 6: Cách Mạng Tháng Tám 1945", q: "Lệnh Tổng khởi nghĩa giành chính quyền trên toàn quốc được Đảng Cộng sản Đông Dương ban bố trong hoàn cảnh lịch sử nào sau đây?", o: ["Nhật Bản chuyển giao chính quyền cho nội các Trần Trọng Kim.", "Tổng bộ Việt Minh được thành lập và ra lệnh sẵn sàng khởi nghĩa.", "Nhiều tỉnh thành trên cả nước đã tuyên bố giành được chính quyền.", "Quân Nhật hoang mang, quân Đồng minh chưa vào Đông Dương."], a: "Quân Nhật hoang mang, quân Đồng minh chưa vào Đông Dương.", exp: "Quân Nhật hoang mang tột độ, chính phủ bù nhìn rệu rã trong khi quân Đồng minh chưa kịp vào giải giáp, tạo ra 'khoảng trống quyền lực'." },
+      { l: 6, ln: "Bài 6: Cách Mạng Tháng Tám 1945", q: "Hội nghị toàn quốc của Đảng Cộng sản Đông Dương họp tại Tân Trào (Tuyên Quang) trong hai ngày 14 và 15-8-1945 đưa ra chủ trương nào sau đây?", o: ["Phát động Cao trào kháng Nhật cứu nước trên toàn quốc.", "Quyết định giành chính quyền ở Thủ đô Hà Nội trước tiên.", "Quyết định các vấn đề đối nội sau khi giành chính quyền.", "Phát động cuộc tổng công kích quân Nhật trên toàn quốc."], a: "Quyết định các vấn đề đối nội sau khi giành chính quyền.", exp: "Hội nghị quyết định phát động Tổng khởi nghĩa giành chính quyền và thông qua những vấn đề quan trọng về đối nội, đối ngoại sau khi giành chính quyền." },
+      { l: 6, ln: "Bài 6: Cách Mạng Tháng Tám 1945", q: "Trong hai ngày 16 và 17-8-1945, Đại hội Quốc dân tại Tân Trào (Tuyên Quang) đã", o: ["bầu Chính phủ liên hiệp kháng chiến chống Nhật.", "tán thành chủ trương Tổng khởi nghĩa của Đảng.", "phát động cuộc chiến tranh du kích trên toàn quốc.", "thông qua bản Quân lệnh số 1, chuẩn bị hành động."], a: "tán thành chủ trương Tổng khởi nghĩa của Đảng.", exp: "Đại hội Quốc dân Tân Trào đã nhất trí tán thành chủ trương Tổng khởi nghĩa của Đảng và Tổng bộ Việt Minh, lập UB Dân tộc giải phóng." },
+      { l: 6, ln: "Bài 6: Cách Mạng Tháng Tám 1945", q: "Những địa phương nào sau đây giành chính quyền ở tỉnh lị sớm nhất trong Cách mạng tháng 8-1945 ở Việt Nam?", o: ["Bắc Giang, Hải Dương, Hải Phòng và Thanh Hóa.", "Bắc Giang, Hải Dương, Hà Tĩnh và Quảng Nam.", "Thủ đô Hà Nội, Hải Phòng, Huế và Quảng Nam.", "Thủ đô Hà Nội, Huế, Sài Gòn và Đồng Nai Thượng."], a: "Bắc Giang, Hải Dương, Hà Tĩnh và Quảng Nam.", exp: "Đây là 4 tỉnh giành chính quyền ở tỉnh lị sớm nhất trên cả nước (ngày 18/8/1945)." },
+      { l: 6, ln: "Bài 6: Cách Mạng Tháng Tám 1945", q: "Địa phương giành chính quyền cuối cùng trong Cách mạng tháng 8-1945 ở Việt Nam là", o: ["Huế và Sài Gòn.", "Hà Nội và Huế.", "Bắc Giang và Hà Tĩnh.", "Hà Tiên và Đồng Nai Thượng."], a: "Hà Tiên và Đồng Nai Thượng.", exp: "Hà Tiên và Đồng Nai Thượng là hai địa phương giành chính quyền cuối cùng (ngày 28/8/1945)." },
+      { l: 6, ln: "Bài 6: Cách Mạng Tháng Tám 1945", q: "Sắp xếp đúng trình tự thời gian xảy ra các sự kiện lịch sử dựa trên các dữ liệu sau: 1. Vua Bảo Đại thoái vị; 2. Sài Gòn khởi nghĩa; 3. Hà Nội khởi nghĩa; 4. Tuyên ngôn Độc lập.", o: ["3, 2, 1, 4.", "1, 2, 3, 4.", "3, 1, 2, 4.", "1, 3, 2, 4."], a: "3, 2, 1, 4.", exp: "Hà Nội (19/8) -> Sài Gòn (25/8) -> Vua Bảo Đại thoái vị (30/8) -> Tuyên ngôn Độc lập (2/9)." },
+      { l: 6, ln: "Bài 6: Cách Mạng Tháng Tám 1945", q: "Cách mạng tháng Tám năm 1945 ở Việt Nam diễn ra theo hình thái nào sau đây?", o: ["Tổng công kích giành chính quyền.", "Bãi công giành chính quyền.", "Tổng khởi nghĩa giành chính quyền.", "Chiến tranh cách mạng."], a: "Tổng khởi nghĩa giành chính quyền.", exp: "Cách mạng tháng Tám mang hình thái một cuộc Tổng khởi nghĩa của toàn dân." },
+      { l: 6, ln: "Bài 6: Cách Mạng Tháng Tám 1945", q: "Tiến trình khởi nghĩa giành chính quyền ở Việt Nam trong Cách mạng tháng 8-1945 là", o: ["giành chính quyền bộ phận tiến lên giành chính quyền toàn quốc.", "giành chính quyền đồng thời ở cả hai địa bàn – nông thôn và thành thị.", "giành chính quyền ở nông thôn thắng lợi, sau đó tiến về bao vây đô thị.", "giành chính quyền ở các đô thị rồi toả về bao vây nông thôn và miền núi."], a: "giành chính quyền bộ phận tiến lên giành chính quyền toàn quốc.", exp: "Ta đi từ khởi nghĩa từng phần (giành chính quyền bộ phận) từ tháng 3/1945, rồi tiến lên Tổng khởi nghĩa tháng Tám." },
+      { l: 6, ln: "Bài 6: Cách Mạng Tháng Tám 1945", q: "Sự kiện nào sau đây đánh dấu chế độ phong kiến ở Việt Nam sụp đổ hoàn toàn?", o: ["Thắng lợi trong giành chính quyền ở Hà Nội.", "Thắng lợi trong giành chính quyền ở Huế.", "Tất cả các địa phương được giải phóng.", "Vua Bảo Đại tuyên bố thoái vị ở Huế."], a: "Vua Bảo Đại tuyên bố thoái vị ở Huế.", exp: "Sự kiện vua Bảo Đại (ông vua cuối cùng) thoái vị (30/8/1945) chính thức đánh dấu chế độ phong kiến Việt Nam sụp đổ." },
+      { l: 6, ln: "Bài 6: Cách Mạng Tháng Tám 1945", q: "Nội dung nào sau đây phản ánh đúng một trong những nguyên nhân khách quan dẫn đến thắng lợi của Cách mạng tháng 8-1945 ở Việt Nam?", o: ["Sự ủng hộ, giúp đỡ vật chất và tinh thần của phe xã hội chủ nghĩa.", "Thắng lợi của phe Đồng minh trong cuộc chiến chống chủ nghĩa phát xít.", "Vai trò lãnh đạo sáng suốt, sáng tạo của Đảng Cộng sản Đông Dương.", "Tinh thần yêu nước, đoàn kết trong đấu tranh của nhân dân Việt Nam."], a: "Thắng lợi của phe Đồng minh trong cuộc chiến chống chủ nghĩa phát xít.", exp: "Hồng quân Liên Xô và Đồng minh đánh bại phát xít (Đức, Nhật) là yếu tố khách quan vô cùng thuận lợi." },
+      { l: 6, ln: "Bài 6: Cách Mạng Tháng Tám 1945", q: "Nội dung nào sau đây không phải lí do Trung ương Đảng Cộng sản Đông Dương phát động tổng khởi nghĩa vào tháng 8-1945 ở Việt Nam?", o: ["Quá trình chuẩn bị về đường lối và lực lượng cách mạng đã chu đáo.", "Quân phiệt Nhật Bản đầu hàng quân Đồng minh không điều kiện.", "Phong trào giải phóng dân tộc trên thế giới đang phát triển mạnh mẽ.", "Phe xã hội chủ nghĩa viện trợ vũ khí, kinh tế cho Việt Nam khởi nghĩa."], a: "Phe xã hội chủ nghĩa viện trợ vũ khí, kinh tế cho Việt Nam khởi nghĩa.", exp: "Lúc này Việt Nam tự lực tự cường khởi nghĩa, chưa có sự viện trợ vũ khí hay kinh tế từ phe XHCN." },
+      { l: 6, ln: "Bài 6: Cách Mạng Tháng Tám 1945", q: "Nội dung nào sau đây phản ánh đúng nguyên nhân thắng lợi của Cách mạng tháng 8-1945 ở Việt Nam?", o: ["Sự giúp đỡ, ủng hộ về vật chất và tinh thần của Liên Xô và Đông Âu.", "Sự trưởng thành trong chiến đấu của lực lượng vũ trang ba thứ quân.", "Quá trình chuẩn bị chu đáo, đầy đủ của Đảng Cộng sản Đông Dương.", "Có sự kết hợp sáng tạo giữa cuộc tổng khởi nghĩa và tổng công kích."], a: "Quá trình chuẩn bị chu đáo, đầy đủ của Đảng Cộng sản Đông Dương.", exp: "Sự chuẩn bị kĩ lưỡng về đường lối và lực lượng suốt 15 năm của Đảng là nguyên nhân chủ quan quyết định thắng lợi." },
+      { l: 6, ln: "Bài 6: Cách Mạng Tháng Tám 1945", q: "Thắng lợi của Cách mạng tháng Tám năm 1945 ở Việt Nam có ý nghĩa lịch sử nào sau đây?", o: ["Đánh dấu sự sụp đổ hoàn toàn của chủ nghĩa thực dân ở Việt Nam.", "Mở ra kỉ nguyên độc lập, tự do và phát triển dưới chế độ cộng hòa.", "Xoá bỏ hoàn toàn mọi tàn tích của chế độ phong kiến ở Việt Nam.", "Chấm dứt ách thống trị của chủ nghĩa thực dân mới ở Việt Nam."], a: "Mở ra kỉ nguyên độc lập, tự do và phát triển dưới chế độ cộng hòa.", exp: "Cách mạng tháng Tám đã mở ra một kỷ nguyên mới cho dân tộc: Kỷ nguyên độc lập, tự do." },
+      { l: 6, ln: "Bài 6: Cách Mạng Tháng Tám 1945", q: "Nội dung nào sau đây là nguyên nhân dẫn tới cuộc Tổng khởi nghĩa tháng Tám năm 1945 ở Việt Nam diễn ra nhanh chóng và ít đổ máu trên phạm vi cả nước?", o: ["Kẻ thù chính của cách mạng là quân phiệt Nhật Bản đã đầu hàng.", "Lực lượng Đồng minh đưa quân đội vào giúp đỡ cách mạng Việt Nam.", "Lực lượng cách mạng đã chuẩn bị chu đáo trên các địa bàn toàn quốc.", "Các thế lực phản cách mạng đã bị đánh đổ trên phạm vi cả nước."], a: "Lực lượng cách mạng đã chuẩn bị chu đáo trên các địa bàn toàn quốc.", exp: "Quá trình 15 năm chuẩn bị lực lượng chính trị và vũ trang rộng khắp đã giúp ta chớp thời cơ khởi nghĩa nhanh chóng và ít đổ máu." },
+      { l: 6, ln: "Bài 6: Cách Mạng Tháng Tám 1945", q: "Nội dung nào sau đây là một trong những nguyên nhân đưa tới thắng lợi của cách mạng Việt Nam trong năm 1945?", o: ["Truyền thống dân tộc được Đảng phát huy trong mọi hoàn cảnh.", "Sự viện trợ của Liên Xô và lực lượng dân chủ tiến bộ trên thế giới.", "Tinh thần đoàn kết của nhân dân Đông Nam Á trong mặt trận chung.", "Cuộc Chiến tranh lạnh kết thúc, đem lại thời cơ cho cách mạng."], a: "Truyền thống dân tộc được Đảng phát huy trong mọi hoàn cảnh.", exp: "Truyền thống yêu nước, đoàn kết bất khuất của dân tộc được Đảng khơi dậy và phát huy cao độ." },
+      { l: 6, ln: "Bài 6: Cách Mạng Tháng Tám 1945", q: "Nội dung nào sau đây không phải ý nghĩa lịch sử về thắng lợi của Cách mạng tháng 8-1945 ở Việt Nam?", o: ["Góp phần vào chiến thắng chủ nghĩa phát xít trên thế giới.", "Mở ra một bước ngoặt lớn trong lịch sử dân tộc Việt Nam.", "Pháp phải công nhận các quyền dân tộc cơ bản của Việt Nam.", "Mở đầu kỉ nguyên mới của dân tộc – kỉ nguyên độc lập, tự do."], a: "Pháp phải công nhận các quyền dân tộc cơ bản của Việt Nam.", exp: "Lúc này Pháp chưa công nhận độc lập của VN. Phải đến Hiệp định Giơ-ne-vơ (1954) Pháp mới công nhận điều này." },
+      { l: 6, ln: "Bài 6: Cách Mạng Tháng Tám 1945", q: "Thời cơ “ngàn năm có một” trong Cách mạng tháng Tám năm 1945 ở Việt Nam tồn tại trong khoảng thời gian nào sau đây?", o: ["Tính từ khi Mỹ ném bom nguyên tử xuống Nhật Bản đến khi Nhật Bản đầu hàng.", "Tính từ khi phát xít Đức đầu hàng đến khi Chiến tranh thế giới kết thúc ở châu Á.", "Tính từ khi Nhật Bản đầu hàng đến trước khi quân Đồng minh tiến vào Đông Dương.", "Tính từ khi phát xít Đức đầu hàng đến khi Hồng quân Liên Xô tấn công quân Nhật."], a: "Tính từ khi Nhật Bản đầu hàng đến trước khi quân Đồng minh tiến vào Đông Dương.", exp: "Khoảng thời gian trống quyền lực này kéo dài khoảng nửa tháng (từ giữa tháng 8 đến đầu tháng 9/1945), là thời cơ vàng để khởi nghĩa." },
+
+      // ==================== BÀI 7 (18 câu) ====================
+      { l: 7, ln: "Bài 7: Kháng Chiến Chống Pháp", q: "Ngay sau khi Cách mạng tháng 8 thành công (1945), nước Việt Nam Dân chủ Cộng hòa phải đối phó với khó khăn nào sau đây?", o: ["Nhiều quân đội nước ngoài chiếm đóng.", "Mỹ đưa quân viễn chinh vào miền Nam.", "Chưa có lực lượng vũ trang cách mạng.", "Mỹ tăng cường viện trợ cho Pháp."], a: "Nhiều quân đội nước ngoài chiếm đóng.", exp: "Ngay sau CMT8, ta phải đối mặt với thù trong giặc ngoài (hơn 20 vạn quân Tưởng ở miền Bắc, quân Anh và Pháp ở miền Nam)." },
+      { l: 7, ln: "Bài 7: Kháng Chiến Chống Pháp", q: "Sự kiện nào sau đây mở đầu cuộc chiến tranh xâm lược Việt Nam lần thứ hai của thực dân Pháp?", o: ["Pháp đề ra kế hoạch Na-va và tấn công Điện Biên Phủ.", "Pháp mở chiến dịch tấn công lên căn cứ Việt Bắc.", "Pháp gửi tối hậu thư đòi Chính phủ Việt Nam đầu hàng.", "Pháp đánh úp trụ sở Ủy ban Nhân dân Nam Bộ."], a: "Pháp đánh úp trụ sở Ủy ban Nhân dân Nam Bộ.", exp: "Đêm 22 rạng 23/9/1945, Pháp đánh úp trụ sở UBND Nam Bộ, chính thức nổ súng xâm lược nước ta lần thứ 2." },
+      { l: 7, ln: "Bài 7: Kháng Chiến Chống Pháp", q: "Từ sau ngày 19-12-1946 đến ngày 17-2-1947, quân dân Việt Nam đã tiến hành hoạt động quân sự nào sau đây?", o: ["Chiến đấu ở các đô thị phía bắc vĩ tuyến 16.", "Mở chiến dịch Việt Bắc.", "Chiến đấu ở các đô thị phía nam vĩ tuyến 16.", "Mở chiến dịch Biên giới."], a: "Chiến đấu ở các đô thị phía bắc vĩ tuyến 16.", exp: "Đây là giai đoạn mở đầu Toàn quốc kháng chiến, ta chiến đấu giam chân địch trong các đô thị lớn ở phía Bắc vĩ tuyến 16." },
+      { l: 7, ln: "Bài 7: Kháng Chiến Chống Pháp", q: "Tháng 10-1947, quân Pháp tiến hành chiến dịch tấn công địa bàn nào sau đây?", o: ["Sài Gòn.", "Điện Biên Phủ.", "Việt Bắc.", "Cao Bằng."], a: "Việt Bắc.", exp: "Thu đông 1947, Pháp mở cuộc tiến công lớn lên căn cứ địa Việt Bắc hòng tiêu diệt cơ quan đầu não của ta." },
+      { l: 7, ln: "Bài 7: Kháng Chiến Chống Pháp", q: "Chiến dịch tấn công lớn đầu tiên của quân dân Việt Nam trong cuộc kháng chiến chống thực dân Pháp (1945 – 1954) là chiến dịch", o: ["Việt Bắc.", "Điện Biên Phủ.", "Biên giới.", "Hồ Chí Minh."], a: "Biên giới.", exp: "Chiến dịch Biên giới thu đông 1950 là chiến dịch tấn công lớn đầu tiên do ta chủ động mở." },
+      { l: 7, ln: "Bài 7: Kháng Chiến Chống Pháp", q: "Trong những năm 1951 – 1953, quân dân Việt Nam đã mở chiến dịch quân sự nào sau đây?", o: ["Việt Bắc.", "Biên giới.", "Hòa Bình.", "Điện Biên Phủ."], a: "Hòa Bình.", exp: "Trong giai đoạn 1951-1953 ta giữ vững quyền chủ động bằng các chiến dịch: Hòa Bình, Tây Bắc, Thượng Lào." },
+      { l: 7, ln: "Bài 7: Kháng Chiến Chống Pháp", q: "Tổ chức nào sau đây được thành lập trong cuộc kháng chiến chống Pháp ở Việt Nam (1945 – 1954)?", o: ["Mặt trận Việt Minh.", "Mặt trận Liên Việt.", "Đảng Cộng sản Đông Dương.", "Đảng Cộng sản Việt Nam."], a: "Mặt trận Liên Việt.", exp: "Năm 1951, Mặt trận Việt Minh và Hội Liên Việt hợp nhất thành Mặt trận Liên Việt." },
+      { l: 7, ln: "Bài 7: Kháng Chiến Chống Pháp", q: "Tháng 2-1951, Đại hội đại biểu lần thứ II của Đảng Cộng sản Đông Dương có quyết định nào sau đây?", o: ["Phát động toàn quốc kháng chiến.", "Đưa Đảng ra hoạt động công khai.", "Mở chiến dịch Việt Bắc.", "Mở chiến dịch Biên giới."], a: "Đưa Đảng ra hoạt động công khai.", exp: "Đại hội II (1951) quyết định đưa Đảng ra hoạt động công khai với tên gọi Đảng Lao động Việt Nam." },
+      { l: 7, ln: "Bài 7: Kháng Chiến Chống Pháp", q: "Với mục tiêu từng bước đánh bại âm mưu của Pháp – Mỹ trong kế hoạch Na-va, Đảng Lao động Việt Nam đã đưa ra chủ trương mở", o: ["chiến dịch Việt Bắc vào thu – đông 1947.", "cuộc tấn công chiến lược Đông – Xuân 1953 –1954.", "cuộc tấn công chiến lược Xuân – Hè 1972.", "mở chiến dịch Biên giới thu – đông 1950."], a: "cuộc tấn công chiến lược Đông – Xuân 1953 –1954.", exp: "Tháng 9/1953, Đảng chủ trương mở cuộc Tiến công chiến lược Đông Xuân 53-54 để phân tán lực lượng của Kế hoạch Nava." },
+      { l: 7, ln: "Bài 7: Kháng Chiến Chống Pháp", q: "Từ giữa năm 1953 đến tháng 5-1954, dựa vào viện trợ của Mỹ, thực dân Pháp đã đề ra và thực hiện kế hoạch nào sau đây nhằm kết thúc chiến tranh ở Việt Nam?", o: ["Na-va.", "Đờ Lát đờ Tát-xi-nhi.", "Mác-san.", "Rơ-ve."], a: "Na-va.", exp: "Kế hoạch Nava ra đời giữa năm 1953 với hi vọng tìm kiếm một thắng lợi quân sự quyết định để 'kết thúc chiến tranh trong danh dự'." },
+      { l: 7, ln: "Bài 7: Kháng Chiến Chống Pháp", q: "Sự kiện nào sau đây đánh dấu chiến dịch Điện Biên Phủ (1954) của quân dân Việt Nam toàn thắng?", o: ["Pháp phải rút toàn bộ quân viễn chinh và quân đồng minh khỏi Việt Bắc.", "Toàn bộ quân Pháp phải rút khỏi các đô thị phía bắc vĩ tuyến 16.", "Tướng Đờ Ca-xtơ-ri và toàn bộ Bộ Tham mưu quân Pháp ra hàng.", "Pháp kí Hiệp định Giơ-ne-vơ về kết thúc chiến tranh ở Đông Dương."], a: "Tướng Đờ Ca-xtơ-ri và toàn bộ Bộ Tham mưu quân Pháp ra hàng.", exp: "Chiều 7/5/1954, bộ chỉ huy Pháp tại Điện Biên Phủ kéo cờ trắng đầu hàng, đánh dấu chiến dịch toàn thắng." },
+      { l: 7, ln: "Bài 7: Kháng Chiến Chống Pháp", q: "Cuộc kháng chiến chống thực dân Pháp trở lại xâm lược của nhân dân Nam Bộ (từ tháng 9-1945) có ý nghĩa quan trọng nào sau đây?", o: ["Làm thất bại hoàn toàn âm mưu “đánh nhanh, thắng nhanh” của Pháp.", "Giúp quân đội Việt Nam giành quyền chủ động trên chiến trường chính.", "Tạo điều kiện cho nhân dân cả nước chuẩn bị cho kháng chiến lâu dài.", "Giữ vững và củng cố được căn cứ địa Việt Bắc của cách mạng cả nước."], a: "Tạo điều kiện cho nhân dân cả nước chuẩn bị cho kháng chiến lâu dài.", exp: "Kháng chiến ở Nam Bộ đã giam chân địch, làm chậm bước tiến của chúng, tạo thời gian cho cả nước chuẩn bị bước vào cuộc kháng chiến lâu dài." },
+      { l: 7, ln: "Bài 7: Kháng Chiến Chống Pháp", q: "Chiến dịch Điện Biên Phủ (1954) của quân dân Việt Nam đã", o: ["đập tan những nỗ lực quân sự của Pháp.", "buộc Mỹ phải đưa quân vào miền Nam.", "làm phá sản kế hoạch “đánh nhanh, thắng nhanh” của Pháp.", "buộc Pháp, Mỹ tham gia đàm phán tại Hội nghị Pa-ri."], a: "đập tan những nỗ lực quân sự của Pháp.", exp: "Chiến thắng Điện Biên Phủ giáng đòn quyết định, đập tan hoàn toàn nỗ lực quân sự cao nhất của Pháp (kế hoạch Nava)." },
+      { l: 7, ln: "Bài 7: Kháng Chiến Chống Pháp", q: "Sự kiện nào sau đây đánh dấu cuộc kháng chiến chống thực dân Pháp của nhân dân Việt Nam (1945 – 1954) hoàn toàn thắng lợi?", o: ["Hiệp định Pa-ri được kí kết.", "Hiệp định Giơ-ne-vơ được kí kết.", "Chiến dịch Điện Biên Phủ thắng lợi.", "Pháp phải đàm phán tại Giơ-ne-vơ."], a: "Hiệp định Giơ-ne-vơ được kí kết.", exp: "Việc ký kết Hiệp định Giơ-ne-vơ (7/1954) kết thúc chiến tranh, lập lại hòa bình, đánh dấu thắng lợi hoàn toàn của cuộc kháng chiến." },
+      { l: 7, ln: "Bài 7: Kháng Chiến Chống Pháp", q: "Chiến dịch Biên giới thu – đông năm 1950 đánh dấu bước phát triển của cuộc kháng chiến chống Pháp (1945 – 1954) ở Việt Nam vì lí do nào sau đây?", o: ["Mở ra thời kì Việt Nam giành được quyền chủ động trên chiến trường chính.", "Bước đầu làm phá sản âm mưu “đánh nhanh, thắng nhanh” của thực dân Pháp.", "Làm thất bại âm mưu can thiệp vào chiến tranh Đông Dương của đế quốc Mỹ.", "Làm phá sản bước đầu của kế hoạch Na-va do Mỹ và Pháp triển khai ở Việt Nam."], a: "Mở ra thời kì Việt Nam giành được quyền chủ động trên chiến trường chính.", exp: "Sau chiến thắng Biên giới 1950, ta giành quyền chủ động chiến lược trên chiến trường chính (Bắc Bộ)." },
+      { l: 7, ln: "Bài 7: Kháng Chiến Chống Pháp", q: "Các chiến dịch quân sự của quân dân Việt Nam trong những năm 1951 – 1953 có ý nghĩa quan trọng nào sau đây?", o: ["Buộc thực dân Pháp phải chuyển sang kế hoạch đánh lâu dài.", "Đánh bại nhiều cuộc tiến công lên Việt Bắc của thực dân Pháp.", "Giúp Việt Nam giữ vững quyền chủ động trong quan hệ với các nước trên thế giới.", "Giữ vững quyền chủ động trên chiến trường chính ở Bắc Bộ Việt Nam."], a: "Giữ vững quyền chủ động trên chiến trường chính ở Bắc Bộ Việt Nam.", exp: "Chuỗi chiến dịch 1951-1953 (Hòa Bình, Tây Bắc...) nhằm tiêu diệt địch và tiếp tục giữ vững, phát huy quyền chủ động chiến lược của ta." },
+      { l: 7, ln: "Bài 7: Kháng Chiến Chống Pháp", q: "Cuộc kháng chiến chống Pháp của Việt Nam (1945 – 1954) có ý nghĩa quốc tế nào sau đây?", o: ["Góp phần vào chiến thắng chủ nghĩa phát xít của các lực lượng dân chủ.", "Góp phần làm tan rã hệ thống thuộc địa của chủ nghĩa đế quốc.", "Đã đánh dấu sự sụp đổ căn bản của chủ nghĩa thực dân mới.", "Mở đầu sự mở rộng không gian của chủ nghĩa xã hội ở châu Á."], a: "Góp phần làm tan rã hệ thống thuộc địa của chủ nghĩa đế quốc.", exp: "Thắng lợi của ta đã cổ vũ phong trào giải phóng dân tộc toàn cầu, giáng đòn mạnh vào hệ thống thuộc địa của Chủ nghĩa thực dân cũ." },
+      { l: 7, ln: "Bài 7: Kháng Chiến Chống Pháp", q: "Nội dung nào sau đây không đúng là một trong những nguyên nhân thắng lợi của cuộc kháng chiến chống thực dân Pháp của nhân dân Việt Nam (1945 – 1954)?", o: ["Sự lãnh đạo sáng suốt của Đảng Lao động Việt Nam.", "Hậu phương kháng chiến được xây dựng vững chắc.", "Sự viện trợ, giúp đỡ của Liên Xô và các nước Tây Âu.", "Tinh thần đoàn kết chiến đấu của ba nước Đông Dương."], a: "Sự viện trợ, giúp đỡ của Liên Xô và các nước Tây Âu.", exp: "Ta nhận được sự ủng hộ của Liên Xô, Trung Quốc và các nước XHCN, chứ không nhận viện trợ từ 'các nước Tây Âu' (khối TBCN)." }
+    ];
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    let currentList = [];
+    let curIdx = 0;
+    let userChoices = {};
+    let activeMode = 1;
+
+    function startQuiz(mode) {
+      activeMode = mode;
+      userChoices = {};
+      curIdx = 0;
+
+      let selectedQuestions = [];
+      if (mode === 'all') {
+        selectedQuestions = [...data];
+        document.getElementById('lesson-label').innerText = `Tổng Ôn Thần Tốc (${data.length} câu)`;
+      } else {
+        selectedQuestions = data.filter(item => item.l === mode);
+        document.getElementById('lesson-label').innerText = `Thực Chiến Bài ${mode}`;
+      }
+
+      const shuffledQuestions = shuffleArray(selectedQuestions);
+      
+      currentList = shuffledQuestions.map(item => {
+        const shuffledOpts = shuffleArray(item.o);
+        const newCorrectIdx = shuffledOpts.indexOf(item.a);
+        return { ...item, shuffledOptions: shuffledOpts, correctIdx: newCorrectIdx };
+      });
+
+      document.getElementById('home-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      
+      const qScreen = document.getElementById('quiz-screen');
+      qScreen.classList.remove('hidden');
+      qScreen.classList.add('fade-enter');
+      document.getElementById('home-btn').classList.remove('hidden');
+
+      renderQuestion(0);
+      window.scrollTo(0,0);
+    }
+
+    function renderQuestion(idx) {
+      curIdx = idx;
+      const item = currentList[idx];
+
+      const cardBox = document.getElementById('card-box');
+      cardBox.classList.remove('slide-up');
+      void cardBox.offsetWidth; 
+      cardBox.classList.add('slide-up');
+
+      document.getElementById('progress-text').innerText = `Tiến độ: ${idx + 1}/${currentList.length}`;
+      document.getElementById('original-source-tag').innerHTML = `<i class="fa-solid fa-scroll mr-1 text-red-500"></i> ${item.ln}`;
+      document.getElementById('question-title').innerHTML = `<span class="text-red-600 dark:text-red-400 font-extrabold mr-1">Q${idx + 1}.</span> ${item.q}`;
+      document.getElementById('bar-fill').style.width = `${((idx + 1) / currentList.length) * 100}%`;
+
+      let score = 0;
+      Object.keys(userChoices).forEach(i => {
+        if (userChoices[i] === currentList[i].correctIdx) score++;
+      });
+      document.getElementById('current-score').innerText = score;
+
+      const optsBox = document.getElementById('options-box');
+      optsBox.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      const answered = userChoices.hasOwnProperty(idx);
+      const chosen = answered ? userChoices[idx] : null;
+
+      item.shuffledOptions.forEach((opt, oIdx) => {
+        const btn = document.createElement('button');
+        btn.className = `opt-btn w-full text-left p-4 rounded-2xl border-2 text-sm sm:text-base font-medium flex items-start gap-4 transition-colors `;
+
+        if (!answered) {
+          btn.className += "border-stone-100 dark:border-stone-700 bg-stone-50/80 dark:bg-stone-800/80 hover:bg-white dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 shadow-sm hover:border-red-300 dark:hover:border-red-500";
+          btn.onclick = () => selectOpt(oIdx, btn);
+        } else {
+          btn.disabled = true;
+          if (oIdx === item.correctIdx) {
+            btn.className += "border-green-500 dark:border-green-500 bg-green-50 dark:bg-green-900/40 text-green-900 dark:text-green-100 font-bold shadow-sm pulse-correct z-10 relative";
+          } else if (oIdx === chosen) {
+            btn.className += "border-red-400 dark:border-red-500/50 bg-red-50 dark:bg-red-900/40 text-red-900 dark:text-red-100 font-bold shadow-sm shake";
+          } else {
+            btn.className += "border-stone-100 dark:border-stone-700/50 bg-stone-50/50 dark:bg-stone-800/50 text-stone-400 dark:text-stone-500 opacity-50";
+          }
+        }
+
+        const badgeStyle = answered && oIdx === item.correctIdx 
+          ? 'bg-green-500 text-white shadow-md' 
+          : (answered && oIdx === chosen ? 'bg-red-500 text-white shadow-md' : 'bg-white dark:bg-stone-900 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-600 shadow-sm');
+
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl flex-shrink-0 flex items-center justify-center text-sm font-extrabold transition-all ${badgeStyle}">
+            ${letters[oIdx]}
+          </span>
+          <span class="pt-1.5 leading-relaxed flex-grow">${opt}</span>
+        `;
+        optsBox.appendChild(btn);
+      });
+
+      const fbBox = document.getElementById('feedback-box');
+      if (answered) {
+        fbBox.classList.remove('hidden');
+        fbBox.classList.add('pop-in');
+        if (chosen === item.correctIdx) {
+          fbBox.className = "mt-4 p-5 rounded-2xl text-sm leading-relaxed bg-green-50 dark:bg-green-900/30 border-2 border-green-200 dark:border-green-800 text-green-950 dark:text-green-100 pop-in shadow-sm relative overflow-hidden transition-colors";
+          fbBox.innerHTML = `
+            <div class="absolute -right-4 -bottom-4 text-green-200/50 dark:text-green-800/30 text-6xl"><i class="fa-solid fa-check-double"></i></div>
+            <div class="flex items-center gap-2 font-black text-green-700 dark:text-green-400 mb-2 relative z-10 text-base">
+              <i class="fa-regular fa-face-laugh-beam"></i>
+              <span>Xuất sắc! Lịch sử đã ghi nhận.</span>
+            </div>
+            <p class="text-green-900 dark:text-green-100 font-medium relative z-10"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> ${item.exp}</p>
+          `;
+        } else {
+          fbBox.className = "mt-4 p-5 rounded-2xl text-sm leading-relaxed bg-red-50 dark:bg-red-900/30 border-2 border-red-200 dark:border-red-800 text-red-950 dark:text-red-100 pop-in shadow-sm relative overflow-hidden transition-colors";
+          fbBox.innerHTML = `
+            <div class="absolute -right-4 -bottom-4 text-red-200/40 dark:text-red-800/30 text-6xl"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div class="flex items-center gap-2 font-black text-red-700 dark:text-red-400 mb-2 relative z-10 text-base">
+              <i class="fa-solid fa-xmark"></i>
+              <span>Rất tiếc! Kẻ địch đã chiếm ưu thế.</span>
+            </div>
+            <p class="text-red-900 dark:text-red-100 font-medium relative z-10 mb-2">Đáp án chuẩn xác là: <strong class="bg-red-200 dark:bg-red-900 px-2 py-0.5 rounded text-red-800 dark:text-red-200 border border-red-300 dark:border-red-700">${letters[item.correctIdx]}</strong></p>
+            <p class="text-red-800/90 dark:text-red-200/90 relative z-10 text-xs italic bg-white/60 dark:bg-black/20 p-3 rounded-lg border border-red-100 dark:border-red-800/50 leading-relaxed">${item.exp}</p>
+          `;
+        }
+      } else {
+        fbBox.classList.add('hidden');
+        fbBox.classList.remove('pop-in');
+      }
+
+      document.getElementById('prev-btn').disabled = idx === 0;
+      const nextBtn = document.getElementById('next-btn');
+      if (idx === currentList.length - 1) {
+        nextBtn.innerHTML = `<span>Xem Bảng Vàng</span> <i class="fa-solid fa-flag-checkered"></i>`;
+        nextBtn.className = "px-6 py-3 bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white text-xs font-bold rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-2";
+      } else {
+        nextBtn.innerHTML = `<span>Tiến lên</span> <i class="fa-solid fa-arrow-right"></i>`;
+        nextBtn.className = "px-6 py-3 bg-stone-800 dark:bg-stone-700 hover:bg-red-600 dark:hover:bg-red-600 text-white text-xs font-bold rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-2";
+      }
+    }
+
+    function selectOpt(oIdx, clickedBtn) {
+      userChoices[curIdx] = oIdx;
+      renderQuestion(curIdx);
+    }
+
+    function goPrev() {
+      if (curIdx > 0) renderQuestion(curIdx - 1);
+    }
+
+    function goNext() {
+      if (curIdx < currentList.length - 1) {
+        renderQuestion(curIdx + 1);
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      const rScreen = document.getElementById('result-screen');
+      rScreen.classList.remove('hidden');
+
+      let correct = 0;
+      currentList.forEach((item, i) => {
+        if (userChoices[i] === item.correctIdx) correct++;
+      });
+
+      document.getElementById('final-score').innerText = correct;
+      document.getElementById('total-score').innerText = currentList.length;
+
+      const pct = Math.round((correct / currentList.length) * 100);
+      document.getElementById('pct-badge').innerText = `${pct}%`;
+
+      const evalBox = document.getElementById('eval-text');
+      if (pct >= 85) {
+        evalBox.innerHTML = "<span class='text-red-600 dark:text-red-400 font-extrabold text-base block mb-1'>🔥 Phong độ Đế vương!</span> Đã bật trộn ngẫu nhiên toàn diện (câu + 4 đáp án) mà điểm số vẫn chót vót. Tư duy lịch sử của bạn cực kì sắc bén, giữ vững phong độ này khi thi thật nhé!";
+      } else if (pct >= 65) {
+        evalBox.innerHTML = "<span class='text-orange-600 dark:text-orange-400 font-extrabold text-base block mb-1'>⚡ Khá ổn áp, tướng quân!</span> Việc xáo trộn vị trí đáp án khiến bạn hơi khựng lại ở một vài từ khóa phủ định. Đọc kỹ lại các câu giải thích và phục thù 1-2 lần nữa là 'bất bại'.";
+      } else {
+        evalBox.innerHTML = "<span class='text-stone-600 dark:text-stone-400 font-extrabold text-base block mb-1'>⚠️ Khúc tráng ca dang dở!</span> Việc không còn vị trí đáp án quen thuộc làm bạn bỡ ngỡ đúng không? Hãy đọc thật chậm các giải thích bên dưới đáp án sai và bấm nút 'Tu luyện lại' liền tay!";
+      }
+      window.scrollTo(0,0);
+    }
+
+    function restartQuiz() {
+      startQuiz(activeMode);
+    }
+
+    function goToHome() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      const hScreen = document.getElementById('home-screen');
+      hScreen.classList.remove('hidden');
+      hScreen.classList.add('fade-enter');
+      document.getElementById('home-btn').classList.add('hidden');
+      window.scrollTo(0,0);
+    }
+  </script>
+</body>
+</html>
