@@ -40,7 +40,7 @@
       position: fixed;
       top: 0; left: 0; width: 100vw; height: 100vh;
       z-index: -2;
-      background-image: url('https://images.unsplash.com/photo-1583417319070-4a69db38a482?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80'); /* Cảnh đồi núi hào hùng VN */
+      background-image: url('https://images.unsplash.com/photo-1583417319070-4a69db38a482?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
@@ -106,7 +106,7 @@
       
       <div class="flex items-center gap-2">
         <!-- Nút đổi Dark/Light mode -->
-        <button id="theme-toggle" onclick="toggleTheme()" class="w-10 h-10 flex items-center justify-center rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-amber-400 hover:bg-stone-200 dark:hover:bg-stone-700 transition-all shadow-sm active:scale-95">
+        <button id="theme-toggle" onclick="toggleTheme()" class="w-10 h-10 flex items-center justify-center rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-amber-400 hover:bg-stone-200 dark:hover:bg-stone-700 transition-all shadow-sm active:scale-95" title="Đổi giao diện Sáng / Tối">
           <i id="theme-icon" class="fa-solid fa-moon"></i>
         </button>
         
@@ -121,7 +121,7 @@
   <main class="max-w-5xl mx-auto px-4 py-6 w-full flex-grow relative z-10">
     
     <!-- Màn hình chọn bài (Home) -->
-    <div id="home-screen" class="space-y-6 fade-enter">
+    <div id="home-screen" class="space-y-5 fade-enter pb-20 sm:pb-6">
       <!-- Banner Hào hùng -->
       <div class="bg-gradient-to-br from-red-700 via-red-600 to-amber-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-red-900/20 relative overflow-hidden border border-red-400/30">
         <div class="absolute -right-10 -top-10 w-64 h-64 bg-yellow-400/20 rounded-full blur-3xl pointer-events-none"></div>
@@ -136,44 +136,74 @@
         </div>
         <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mt-1 mb-3 relative z-10 text-transparent bg-clip-text bg-gradient-to-r from-white to-amber-200 drop-shadow-sm">Xuyên Không Về Quá Khứ</h2>
         <p class="text-red-50 text-xs sm:text-sm max-w-xl leading-relaxed font-medium relative z-10 opacity-90">
-          Chống học vẹt tuyệt đối! Hệ thống sẽ xáo trộn toàn bộ câu hỏi và vị trí đáp án (A,B,C,D) mỗi lần bạn vào thi. Mở chế độ tối ban đêm để bảo vệ mắt. Hãy chọn bài để bắt đầu hành trình.
+          Chống học vẹt tuyệt đối! Bấm tích chọn các bài bất kì hoặc chọn nhanh theo khoảng để trộn đề kiểm tra tổng hợp, hoặc bấm "Thực chiến" để luyện lẻ từng bài.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        <!-- Generate cards for 7 lessons -->
-        <script>
-          const lessonsInfo = [
-            { id: 1, title: "Liên Hợp Quốc", count: 18, icon: "globe" },
-            { id: 2, title: "Trật Tự Chiến Tranh Lạnh (P.1)", count: 16, icon: "snowflake" },
-            { id: 3, title: "Trật Tự Sau Chiến Tranh Lạnh", count: 16, icon: "handshake-angle" },
-            { id: 4, title: "Sự Ra Đời & Phát Triển Của ASEAN", count: 20, icon: "users-viewfinder" },
-            { id: 5, title: "Cộng Đồng ASEAN", count: 16, icon: "city" },
-            { id: 6, title: "Cách Mạng Tháng Tám 1945", count: 18, icon: "star" },
-            { id: 7, title: "Kháng Chiến Chống Pháp", count: 18, icon: "person-rifle" }
-          ];
+      <!-- Thanh công cụ chọn tổ hợp bài / chọn theo khoảng -->
+      <div class="bg-white/85 dark:bg-stone-800/85 backdrop-blur-md p-4 rounded-2xl border-2 border-stone-200/70 dark:border-stone-700/70 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-stone-700 dark:text-stone-200">
+          <span class="px-2.5 py-1.5 bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 rounded-lg flex items-center gap-1.5">
+            <i class="fa-solid fa-sliders"></i> Chọn nhanh khoảng:
+          </span>
+          <div class="flex items-center gap-1.5">
+            <span>Từ</span>
+            <select id="range-start" class="px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-stone-600 bg-stone-50 dark:bg-stone-900 text-stone-800 dark:text-stone-100 font-bold focus:outline-none focus:border-red-500">
+              <option value="1">Bài 1</option>
+              <option value="2">Bài 2</option>
+              <option value="3">Bài 3</option>
+              <option value="4">Bài 4</option>
+              <option value="5">Bài 5</option>
+              <option value="6">Bài 6</option>
+              <option value="7">Bài 7</option>
+            </select>
+            <span>đến</span>
+            <select id="range-end" class="px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-stone-600 bg-stone-50 dark:bg-stone-900 text-stone-800 dark:text-stone-100 font-bold focus:outline-none focus:border-red-500">
+              <option value="1">Bài 1</option>
+              <option value="2" selected>Bài 2</option>
+              <option value="3">Bài 3</option>
+              <option value="4">Bài 4</option>
+              <option value="5">Bài 5</option>
+              <option value="6">Bài 6</option>
+              <option value="7">Bài 7</option>
+            </select>
+            <button onclick="applyLessonRange()" class="px-3 py-1.5 bg-stone-800 dark:bg-stone-700 hover:bg-red-600 dark:hover:bg-red-600 text-white rounded-lg transition-colors active:scale-95">
+              Áp dụng
+            </button>
+          </div>
+        </div>
 
-          lessonsInfo.forEach(l => {
-            document.write(`
-              <div class="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-5 rounded-2xl border-2 border-stone-100 dark:border-stone-700/50 shadow-sm history-card-hover transition-all flex flex-col justify-between group">
-                <div>
-                  <div class="flex justify-between items-start mb-4">
-                    <span class="w-11 h-11 rounded-xl bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300 group-hover:bg-red-50 dark:group-hover:bg-red-900/30 group-hover:text-red-500 font-bold flex items-center justify-center text-lg shadow-inner transition-colors">
-                      <i class="fa-solid fa-${l.icon}"></i>
-                    </span>
-                    <span class="text-[10px] font-bold px-2 py-1 bg-stone-100 dark:bg-stone-700 text-stone-500 dark:text-stone-400 rounded-md border border-stone-200 dark:border-stone-600">${l.count} câu</span>
-                  </div>
-                  <h3 class="font-bold text-stone-800 dark:text-stone-100 text-sm leading-snug group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">Bài ${l.id}: ${l.title}</h3>
-                </div>
-                <button onclick="startQuiz(${l.id})" class="mt-5 w-full py-2.5 bg-stone-100 dark:bg-stone-700/80 hover:bg-red-600 dark:hover:bg-red-600 text-stone-700 dark:text-stone-200 hover:text-white dark:hover:text-white text-xs font-bold rounded-xl transition-all active:scale-95 flex items-center justify-center gap-1.5 border border-transparent hover:border-red-500">
-                  <i class="fa-solid fa-khanda"></i> Thực chiến
-                </button>
-              </div>
-            `);
-          });
-        </script>
+        <div class="flex items-center gap-2 self-end md:self-auto">
+          <button onclick="selectAllLessons()" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-600 bg-stone-50 dark:bg-stone-900/60 hover:bg-stone-100 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 transition-colors">
+            <i class="fa-solid fa-check-double mr-1 text-red-500"></i> Chọn hết
+          </button>
+          <button onclick="clearSelectedLessons()" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-600 bg-stone-50 dark:bg-stone-900/60 hover:bg-stone-100 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 transition-colors">
+            <i class="fa-solid fa-xmark mr-1 text-stone-400"></i> Bỏ chọn
+          </button>
+        </div>
       </div>
 
+      <!-- Lưới danh sách 7 bài -->
+      <div id="lessons-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+
+      <!-- Thanh hành động khởi chạy bài đã chọn (hiển thị nổi bật khi có tích chọn) -->
+      <div id="custom-start-bar" class="hidden sticky bottom-3 z-20 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md p-4 rounded-2xl border-2 border-red-500 shadow-2xl shadow-red-900/25 flex flex-col sm:flex-row items-center justify-between gap-3 pop-in">
+        <div class="flex items-center gap-3 text-left w-full sm:w-auto">
+          <div class="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400 flex items-center justify-center text-lg flex-shrink-0">
+            <i class="fa-solid fa-layer-group"></i>
+          </div>
+          <div>
+            <p id="selected-summary-title" class="text-xs sm:text-sm font-extrabold text-stone-800 dark:text-white">Đã chọn: Bài 1, Bài 2</p>
+            <p id="selected-summary-count" class="text-xs text-stone-500 dark:text-stone-400 font-medium">Tổng cộng: 34 câu hỏi trắc nghiệm</p>
+          </div>
+        </div>
+        <button onclick="startSelectedQuiz()" class="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-lg shadow-red-500/30 transition-all active:scale-95 flex items-center justify-center gap-2 whitespace-nowrap">
+          <i class="fa-solid fa-play"></i>
+          <span>Bắt Đầu Kiểm Tra Ngay</span>
+        </button>
+      </div>
+
+      <!-- Nút Tổng Ôn Toàn Bộ -->
       <button onclick="startQuiz('all')" class="w-full py-4 bg-gradient-to-r from-stone-800 to-stone-900 dark:from-stone-900 dark:to-black hover:from-red-700 hover:to-red-800 dark:hover:from-red-800 dark:hover:to-red-900 text-white font-bold text-sm sm:text-base rounded-2xl shadow-xl shadow-stone-900/20 dark:shadow-black/50 transition-all hover:scale-[1.01] active:scale-98 flex items-center justify-center gap-2 border border-stone-700 dark:border-stone-800 hover:border-red-500">
         <i class="fa-solid fa-meteor text-amber-400 animate-pulse"></i> 
         <span>Tổng Ôn Toàn Bộ Chặng (122 câu)</span>
@@ -183,7 +213,7 @@
     <!-- Màn hình làm Quiz -->
     <div id="quiz-screen" class="hidden space-y-4 max-w-3xl mx-auto">
       <!-- Status Top Bar -->
-      <div class="bg-white/90 dark:bg-stone-800/90 backdrop-blur-md p-3.5 px-5 rounded-2xl border-2 border-stone-200/60 dark:border-stone-700/60 shadow-sm flex items-center justify-between transition-colors duration-300">
+      <div class="bg-white/90 dark:bg-stone-800/90 backdrop-blur-md p-3.5 px-5 rounded-2xl border-2 border-stone-200/60 dark:border-stone-700/60 shadow-sm flex flex-wrap items-center justify-between gap-2 transition-colors duration-300">
         <div class="flex items-center gap-2">
           <span id="lesson-label" class="px-2.5 py-1 bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800/50 text-xs font-bold rounded-lg uppercase tracking-wide">Bài 1</span>
           <span id="progress-text" class="text-xs text-stone-500 dark:text-stone-400 font-semibold ml-1">Câu 1/18</span>
@@ -236,7 +266,7 @@
       </div>
       <div>
         <h3 class="text-2xl sm:text-3xl font-extrabold text-stone-800 dark:text-white tracking-tight uppercase">Bảng Vàng Báo Danh</h3>
-        <p class="text-sm text-stone-500 dark:text-stone-400 mt-2 font-medium">Kiến thức của bạn có vững như thành đồng?</p>
+        <p id="result-mode-subtitle" class="text-sm text-stone-500 dark:text-stone-400 mt-2 font-medium">Kiến thức của bạn có vững như thành đồng?</p>
       </div>
       
       <div class="inline-flex items-center justify-center gap-2 bg-stone-50 dark:bg-stone-900/50 border-2 border-stone-100 dark:border-stone-700 px-8 py-4 rounded-3xl">
@@ -253,7 +283,7 @@
       
       <div class="flex flex-col sm:flex-row justify-center gap-3 pt-4">
         <button onclick="restartQuiz()" class="px-6 py-3.5 bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-red-500/30 active:scale-95 flex items-center justify-center gap-2 border border-transparent">
-          <i class="fa-solid fa-rotate-right"></i> Tu luyện lại bài này
+          <i class="fa-solid fa-rotate-right"></i> Tu luyện lại đề này
         </button>
         <button onclick="goToHome()" class="px-6 py-3.5 bg-stone-800 dark:bg-stone-700 hover:bg-stone-900 dark:hover:bg-stone-600 text-white text-sm font-bold rounded-xl transition-all shadow-md active:scale-95 flex items-center justify-center gap-2 border border-stone-700 dark:border-stone-600">
           <i class="fa-solid fa-map"></i> Bản đồ ôn tập
@@ -265,7 +295,7 @@
 
   <footer class="py-6 text-center text-xs text-stone-500 dark:text-stone-400 font-medium relative z-10 bg-white/30 dark:bg-black/30 backdrop-blur-sm mt-auto border-t border-stone-200/50 dark:border-stone-700/50">
     <p>Đấu Trường Trắc Nghiệm Lịch Sử 12</p>
-    <p class="mt-1">Xáo trộn tự động • Cập nhật đến Bài 7</p>
+    <p class="mt-1">Xáo trộn tự động • Tùy chọn tổ hợp bài kiểm tra</p>
   </footer>
 
   <script>
@@ -273,7 +303,6 @@
     const htmlEl = document.documentElement;
     const themeIcon = document.getElementById('theme-icon');
     
-    // Kiểm tra bộ nhớ tạm xem user đã chọn theme gì chưa
     if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
       htmlEl.classList.add('dark');
       themeIcon.classList.replace('fa-moon', 'fa-sun');
@@ -433,6 +462,127 @@
       { l: 7, ln: "Bài 7: Kháng Chiến Chống Pháp", q: "Nội dung nào sau đây không đúng là một trong những nguyên nhân thắng lợi của cuộc kháng chiến chống thực dân Pháp của nhân dân Việt Nam (1945 – 1954)?", o: ["Sự lãnh đạo sáng suốt của Đảng Lao động Việt Nam.", "Hậu phương kháng chiến được xây dựng vững chắc.", "Sự viện trợ, giúp đỡ của Liên Xô và các nước Tây Âu.", "Tinh thần đoàn kết chiến đấu của ba nước Đông Dương."], a: "Sự viện trợ, giúp đỡ của Liên Xô và các nước Tây Âu.", exp: "Ta nhận được sự ủng hộ của Liên Xô, Trung Quốc và các nước XHCN, chứ không nhận viện trợ từ 'các nước Tây Âu' (khối TBCN)." }
     ];
 
+    const lessonsInfo = [
+      { id: 1, title: "Liên Hợp Quốc", count: 18, icon: "globe" },
+      { id: 2, title: "Trật Tự Chiến Tranh Lạnh (P.1)", count: 16, icon: "snowflake" },
+      { id: 3, title: "Trật Tự Sau Chiến Tranh Lạnh", count: 16, icon: "handshake-angle" },
+      { id: 4, title: "Sự Ra Đời & Phát Triển Của ASEAN", count: 20, icon: "users-viewfinder" },
+      { id: 5, title: "Cộng Đồng ASEAN", count: 16, icon: "city" },
+      { id: 6, title: "Cách Mạng Tháng Tám 1945", count: 18, icon: "star" },
+      { id: 7, title: "Kháng Chiến Chống Pháp", count: 18, icon: "person-rifle" }
+    ];
+
+    // Trạng thái tích chọn nhiều bài
+    let selectedLessons = new Set();
+
+    function formatLessonList(ids) {
+      const sorted = [...ids].sort((a, b) => a - b);
+      if (sorted.length === 0) return "";
+      if (sorted.length === 1) return `Bài ${sorted[0]}`;
+      // Kiểm tra xem có phải dãy liên tiếp không (ví dụ 1,2 hoặc 3,4,5)
+      let isConsecutive = true;
+      for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i] !== sorted[i - 1] + 1) {
+          isConsecutive = false;
+          break;
+        }
+      }
+      if (isConsecutive) {
+        return `Bài ${sorted[0]} → ${sorted[sorted.length - 1]}`;
+      }
+      return `Bài ${sorted.join(', ')}`;
+    }
+
+    function renderLessonsGrid() {
+      const grid = document.getElementById('lessons-grid');
+      grid.innerHTML = lessonsInfo.map(l => {
+        const isSelected = selectedLessons.has(l.id);
+        const cardBorder = isSelected 
+          ? 'border-red-500 dark:border-red-500 bg-red-50/80 dark:bg-red-950/40 ring-2 ring-red-500/30' 
+          : 'border-stone-100 dark:border-stone-700/50 bg-white/80 dark:bg-stone-800/80';
+        const iconStyle = isSelected
+          ? 'bg-red-600 text-white'
+          : 'bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300 group-hover:bg-red-50 dark:group-hover:bg-red-900/30 group-hover:text-red-500';
+        const checkIcon = isSelected
+          ? '<i class="fa-solid fa-square-check text-red-600 dark:text-red-400 text-lg"></i>'
+          : '<i class="fa-regular fa-square text-stone-300 dark:text-stone-600 group-hover:text-red-400 text-lg"></i>';
+
+        return `
+          <div onclick="toggleLessonSelect(${l.id})" class="cursor-pointer backdrop-blur-sm p-5 rounded-2xl border-2 ${cardBorder} shadow-sm history-card-hover transition-all flex flex-col justify-between group select-none">
+            <div>
+              <div class="flex justify-between items-start mb-4">
+                <span class="w-11 h-11 rounded-xl ${iconStyle} font-bold flex items-center justify-center text-lg shadow-inner transition-colors">
+                  <i class="fa-solid fa-${l.icon}"></i>
+                </span>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-bold px-2 py-1 bg-stone-100 dark:bg-stone-700 text-stone-500 dark:text-stone-400 rounded-md border border-stone-200 dark:border-stone-600">${l.count} câu</span>
+                  <span class="transition-transform group-hover:scale-110">${checkIcon}</span>
+                </div>
+              </div>
+              <h3 class="font-bold text-stone-800 dark:text-stone-100 text-sm leading-snug group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">Bài ${l.id}: ${l.title}</h3>
+            </div>
+            <button onclick="event.stopPropagation(); startQuiz(${l.id})" class="mt-5 w-full py-2.5 bg-stone-100 dark:bg-stone-700/80 hover:bg-red-600 dark:hover:bg-red-600 text-stone-700 dark:text-stone-200 hover:text-white dark:hover:text-white text-xs font-bold rounded-xl transition-all active:scale-95 flex items-center justify-center gap-1.5 border border-transparent hover:border-red-500">
+              <i class="fa-solid fa-khanda"></i> Thực chiến lẻ
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      updateCustomStartBar();
+    }
+
+    function toggleLessonSelect(id) {
+      if (selectedLessons.has(id)) {
+        selectedLessons.delete(id);
+      } else {
+        selectedLessons.add(id);
+      }
+      renderLessonsGrid();
+    }
+
+    function applyLessonRange() {
+      const s = parseInt(document.getElementById('range-start').value, 10);
+      const e = parseInt(document.getElementById('range-end').value, 10);
+      const min = Math.min(s, e);
+      const max = Math.max(s, e);
+      selectedLessons.clear();
+      for (let i = min; i <= max; i++) {
+        selectedLessons.add(i);
+      }
+      renderLessonsGrid();
+    }
+
+    function selectAllLessons() {
+      lessonsInfo.forEach(l => selectedLessons.add(l.id));
+      renderLessonsGrid();
+    }
+
+    function clearSelectedLessons() {
+      selectedLessons.clear();
+      renderLessonsGrid();
+    }
+
+    function updateCustomStartBar() {
+      const bar = document.getElementById('custom-start-bar');
+      if (selectedLessons.size === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      const ids = [...selectedLessons].sort((a, b) => a - b);
+      const totalQ = data.filter(item => selectedLessons.has(item.l)).length;
+      document.getElementById('selected-summary-title').innerText = `Đã chọn: ${formatLessonList(ids)}`;
+      document.getElementById('selected-summary-count').innerText = `Tổng cộng: ${totalQ} câu hỏi đã sẵn sàng xáo trộn`;
+    }
+
+    function startSelectedQuiz() {
+      if (selectedLessons.size === 0) return;
+      startQuiz([...selectedLessons].sort((a, b) => a - b));
+    }
+
+    // Khởi tạo lưới bài học khi load trang
+    renderLessonsGrid();
+
     function shuffleArray(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -453,13 +603,21 @@
       curIdx = 0;
 
       let selectedQuestions = [];
+      let labelText = "";
+
       if (mode === 'all') {
         selectedQuestions = [...data];
-        document.getElementById('lesson-label').innerText = `Tổng Ôn Thần Tốc (${data.length} câu)`;
+        labelText = `Tổng Ôn Toàn Bộ (${data.length} câu)`;
+      } else if (Array.isArray(mode)) {
+        selectedQuestions = data.filter(item => mode.includes(item.l));
+        labelText = `${formatLessonList(mode)} (${selectedQuestions.length} câu)`;
       } else {
         selectedQuestions = data.filter(item => item.l === mode);
-        document.getElementById('lesson-label').innerText = `Thực Chiến Bài ${mode}`;
+        labelText = `Thực Chiến Bài ${mode} (${selectedQuestions.length} câu)`;
       }
+
+      document.getElementById('lesson-label').innerText = labelText;
+      document.getElementById('result-mode-subtitle').innerText = `Hoàn thành chặng: ${labelText}`;
 
       const shuffledQuestions = shuffleArray(selectedQuestions);
       
@@ -478,7 +636,7 @@
       document.getElementById('home-btn').classList.remove('hidden');
 
       renderQuestion(0);
-      window.scrollTo(0,0);
+      window.scrollTo(0, 0);
     }
 
     function renderQuestion(idx) {
@@ -621,7 +779,7 @@
       } else {
         evalBox.innerHTML = "<span class='text-stone-600 dark:text-stone-400 font-extrabold text-base block mb-1'>⚠️ Khúc tráng ca dang dở!</span> Việc không còn vị trí đáp án quen thuộc làm bạn bỡ ngỡ đúng không? Hãy đọc thật chậm các giải thích bên dưới đáp án sai và bấm nút 'Tu luyện lại' liền tay!";
       }
-      window.scrollTo(0,0);
+      window.scrollTo(0, 0);
     }
 
     function restartQuiz() {
@@ -635,7 +793,7 @@
       hScreen.classList.remove('hidden');
       hScreen.classList.add('fade-enter');
       document.getElementById('home-btn').classList.add('hidden');
-      window.scrollTo(0,0);
+      window.scrollTo(0, 0);
     }
   </script>
 </body>
